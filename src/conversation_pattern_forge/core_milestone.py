@@ -43,7 +43,7 @@ class CoreMilestoneResult:
             "episode_hash": canonical_hash([episode.to_dict() for episode in self.episodes]),
             "occurrence_hash": canonical_hash([occurrence.to_dict() for occurrence in self.occurrences]),
             "result_hash": self.result_hash,
-            "pattern_detection_status": "not_implemented",
+            "pattern_detection_status": "out_of_scope_for_core_milestone",
         }
 
 

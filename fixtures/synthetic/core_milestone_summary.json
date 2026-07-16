@@ -11,7 +11,7 @@
   "normalization_version": "comparable-occurrence-normalizer/1.0.0",
   "occurrence_count": 4,
   "occurrence_hash": "sha256:87cd6155dfe6e4ac17b0e39d980cb78afe1a06c034173a8d03021a8111f1d517",
-  "pattern_detection_status": "not_implemented",
+  "pattern_detection_status": "out_of_scope_for_core_milestone",
   "result_hash": "sha256:0ccfc99f8c0cb13d02c2aee0d7993ed5da9766483367e1b17956fbd59e090f55",
   "source_conversation_count": 5
 }

@@ -1,0 +1,19 @@
+{
+  "config_id": "deterministic-pattern-assessment",
+  "version": "1.0.0",
+  "provider": "synthetic_fixture",
+  "prompt_version": "not_applicable_offline_rules/1.0.0",
+  "schema_version": "pattern-assessment/1.0.0",
+  "workflow_route_requires": {
+    "minimum_distinct_conversations": 2,
+    "all_supporting_occurrences_workflow_signal": true,
+    "minimum_shared_guided_gestures": 1
+  },
+  "facet_gesture_rules": {
+    "preference": ["select"],
+    "recurrent_friction": ["revise"],
+    "decision_heuristic": ["compare_options", "select"]
+  },
+  "tool_usage_requires_all_supporting_occurrences": true,
+  "default_route": "unknown"
+}

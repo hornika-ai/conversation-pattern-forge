@@ -8,4 +8,4 @@ Conversation Pattern Forge is one autonomous lab with three internal components:
 
 The forensic Parser is the only MVP corpus provider. Runtime processing begins at `FrozenEvidenceSlice`, never at the raw export. External systems remain references or future destinations and are never written by the MVP.
 
-The Public Build Lane currently implements the deterministic Corpus Atlas path through `FrozenEvidenceSlice`, then message-bounded `Episode` extraction and pattern-independent `ComparableOccurrence` normalization. Recurrence, assessments, workflows, skills, providers, UI, and functional promotion remain unimplemented. Functional progress is recorded in `BUILD_WEEK_LOG.md`.
+The Public Build Lane currently implements the deterministic Corpus Atlas path through `FrozenEvidenceSlice`, message-bounded `Episode` extraction, pattern-independent `ComparableOccurrence` normalization, inspectable deterministic `RecurringPattern` detection, and versioned offline synthetic `PatternAssessment` proposals. Human review decisions, workflows, skills, live/replay providers, UI, and functional promotion remain unimplemented. Functional progress is recorded in `BUILD_WEEK_LOG.md`.

@@ -1,0 +1,106 @@
+{
+  "detector_input_hash": "sha256:e80581996a771fab9aadb0e11a0ac418308ec72e260eb6e3f705bef0f5b27f41",
+  "detector_version": "recurring-pattern-detector/1.0.0",
+  "eligible_occurrence_ids": [
+    "occurrence-syn-conv-001-001",
+    "occurrence-syn-conv-002-001",
+    "occurrence-syn-conv-003-001"
+  ],
+  "ineligible_occurrences": {
+    "occurrence-syn-conv-005-001": [
+      "workflow_signal_required",
+      "unmapped_excluded"
+    ]
+  },
+  "milestone_version": "recurring-patterns/1.0.0",
+  "pairwise_comparisons": [
+    {
+      "component_scores": {
+        "artifact_observed": 1.0,
+        "assistant_corroboration_observed": 1.0,
+        "boundary_reasons": 1.0,
+        "message_structure": 1.0,
+        "normalized_feature_tfidf_cosine": 0.478325,
+        "shared_guided_gesture": 0.0,
+        "tool_observed": 0.0,
+        "workflow_signal": 1.0
+      },
+      "left_conversation_id": "syn-conv-001",
+      "left_occurrence_id": "occurrence-syn-conv-001-001",
+      "qualifies": false,
+      "right_conversation_id": "syn-conv-002",
+      "right_occurrence_id": "occurrence-syn-conv-002-001",
+      "score": 0.569581,
+      "shared_dimensions": [
+        "normalized_feature_tfidf_cosine",
+        "workflow_signal",
+        "artifact_observed",
+        "assistant_corroboration_observed",
+        "message_structure",
+        "boundary_reasons"
+      ]
+    },
+    {
+      "component_scores": {
+        "artifact_observed": 1.0,
+        "assistant_corroboration_observed": 1.0,
+        "boundary_reasons": 1.0,
+        "message_structure": 1.0,
+        "normalized_feature_tfidf_cosine": 0.593754,
+        "shared_guided_gesture": 1.0,
+        "tool_observed": 0.0,
+        "workflow_signal": 1.0
+      },
+      "left_conversation_id": "syn-conv-001",
+      "left_occurrence_id": "occurrence-syn-conv-001-001",
+      "qualifies": true,
+      "right_conversation_id": "syn-conv-003",
+      "right_occurrence_id": "occurrence-syn-conv-003-001",
+      "score": 0.798439,
+      "shared_dimensions": [
+        "normalized_feature_tfidf_cosine",
+        "shared_guided_gesture",
+        "workflow_signal",
+        "artifact_observed",
+        "assistant_corroboration_observed",
+        "message_structure",
+        "boundary_reasons"
+      ]
+    },
+    {
+      "component_scores": {
+        "artifact_observed": 1.0,
+        "assistant_corroboration_observed": 1.0,
+        "boundary_reasons": 1.0,
+        "message_structure": 1.0,
+        "normalized_feature_tfidf_cosine": 0.368307,
+        "shared_guided_gesture": 0.0,
+        "tool_observed": 0.0,
+        "workflow_signal": 1.0
+      },
+      "left_conversation_id": "syn-conv-002",
+      "left_occurrence_id": "occurrence-syn-conv-002-001",
+      "qualifies": false,
+      "right_conversation_id": "syn-conv-003",
+      "right_occurrence_id": "occurrence-syn-conv-003-001",
+      "score": 0.542077,
+      "shared_dimensions": [
+        "normalized_feature_tfidf_cosine",
+        "workflow_signal",
+        "artifact_observed",
+        "assistant_corroboration_observed",
+        "message_structure",
+        "boundary_reasons"
+      ]
+    }
+  ],
+  "pattern_assessment_status": "out_of_scope_for_pattern_detection_milestone",
+  "pattern_count": 1,
+  "pattern_hash": "sha256:7a85d19887ea53d173c0c3381ad03ac38fddb55d29f1df8edd27ab5dff593c38",
+  "pattern_ids": [
+    "pattern-9a929a71969d"
+  ],
+  "result_hash": "sha256:c37d75073b0c9f2ec1458b3992659f8fb95302b157bbf669a649e80b0966c4b1",
+  "scikit_learn_version": "1.9.0",
+  "source_occurrence_hash": "sha256:87cd6155dfe6e4ac17b0e39d980cb78afe1a06c034173a8d03021a8111f1d517"
+}

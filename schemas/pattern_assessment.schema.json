@@ -8,7 +8,7 @@
     "assessment_id": {"type": "string"},
     "assessment_version": {"type": "integer", "minimum": 1},
     "pattern_id": {"type": "string"},
-    "supporting_occurrence_ids": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "supporting_occurrence_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string"}},
     "primary_route": {"enum": ["workflow", "non_workflow", "unknown"]},
     "assessment_facets": {"type": "array", "uniqueItems": true, "items": {"enum": ["preference", "recurrent_friction", "tool_usage", "decision_heuristic"]}},
     "rationale": {"type": "string"},
@@ -21,5 +21,11 @@
     "structured_response": {"type": "object"},
     "status": {"enum": ["proposed", "superseded", "rejected", "approved"]}
   },
+  "allOf": [
+    {
+      "if": {"properties": {"provider": {"const": "synthetic_fixture"}}},
+      "then": {"properties": {"model": {"type": "null"}}}
+    }
+  ],
   "additionalProperties": false
 }

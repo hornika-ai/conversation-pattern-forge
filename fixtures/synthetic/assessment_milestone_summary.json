@@ -1,0 +1,20 @@
+{
+  "assessment_count": 1,
+  "assessment_hash": "sha256:2414ddb75bb4c9d77d6d0c4dc253ec44a538ccc69ab64a926b9caa04ff8c32ed",
+  "assessment_ids": [
+    "assessment-9a929a71969d-v1"
+  ],
+  "assessor_version": "deterministic-pattern-assessor/1.0.0",
+  "human_review_status": "not_started",
+  "milestone_version": "pattern-assessments/1.0.0",
+  "primary_routes": {
+    "assessment-9a929a71969d-v1": "workflow"
+  },
+  "provider_call_performed": false,
+  "providers": {
+    "assessment-9a929a71969d-v1": "synthetic_fixture"
+  },
+  "result_hash": "sha256:2575b38eff6a5343ddda1fa6ba6a3885b95d7634fc31a5e9caa7108bb0ffb905",
+  "source_pattern_hash": "sha256:7a85d19887ea53d173c0c3381ad03ac38fddb55d29f1df8edd27ab5dff593c38",
+  "workflow_candidate_status": "not_implemented"
+}

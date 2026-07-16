@@ -10,10 +10,11 @@
     "must_not_be_presented_as_openai_model_output"
   ],
   "content_hashes": {
+    "assessment_milestone_summary.json": "sha256:75ce7f8d3b8bc82c9d562ea1dfd4fdd4bd158f100f0b72a979ad37a22b5f29a3",
     "candidate_cluster.json": "sha256:d76abb746153ee4ff30d438fb2b881fad767c7b4aacae9737aeacb122383502a",
     "comparable_occurrences.jsonl": "sha256:6504985000ffe83f7d1129a74810969ea5faa7df4ba60efa070ad15af0488c26",
     "conversation_candidates.jsonl": "sha256:904eec86d96b07470c3922e18663be9e8b36030341c14668e96902284e7157be",
-    "core_milestone_summary.json": "sha256:9da79b13049b44deaea39a32c0eca9d1c0e2c29e76017b2c06a9cc092d50f0af",
+    "core_milestone_summary.json": "sha256:70282e74784d47b4e0257a757a51cb2cbdb8508784327da485e71f2e1aec4087",
     "corpus_approval.json": "sha256:977b43e29ef05a086145d16ce8965b02ac3002e5f877f7d481c47bbbf0e96659",
     "corpus_atlas_demo.jsonl": "sha256:bf0a1cf5b879233f62619e9ea8828a2b0f9d4b5ec048feb7cd7e2246627431d2",
     "discovery_request.json": "sha256:8c8be307c8441dcdb8be13adf18243a661a2dd6eba90a2af66276614c25ed8a0",
@@ -23,7 +24,10 @@
     "frozen_evidence_slice.json": "sha256:5952b47d9769c005bc1b019b209f1e73cbae3fd1b1797ae564630b3104dcdf59",
     "lexical_index.json": "sha256:e3e6fae2ac61a1e22587d36ad1b6b1bb34606c69568e18918eeb6f49b1d5f9a0",
     "milestone_summary.json": "sha256:2e91c660ef6f3c6bff83826c9b78ca337be2f171ed5bf61505f73795c1e55acb",
+    "pattern_assessments.jsonl": "sha256:308a343c870e6f9d1b5e3ab366c7d685555f003f861aed7e0c139877e8469330",
+    "pattern_detection_summary.json": "sha256:d6f64cdfb8839bbd25c3664df328fc96cbf03627cd1b31dc6a175b836b037968",
     "provider_capture.synthetic.json": "sha256:18365dab04dd51728f91d2b69aaa1eb50e4be891043deb5de3c832c7beef5ccb",
+    "recurring_patterns.jsonl": "sha256:edb4c7fc847b4bd4cbbbecf59300f9ace38c76ceb6d3a180e82d888566aced38",
     "scan_run.json": "sha256:e1ff684bd4c03834a5c455627929bc746c6c2b038403569c32c487f5c9e940e6",
     "scan_spec.json": "sha256:30b0e34746c49358ea4b4205f6b666c484393714158524b50915c8904b344cb9"
   }

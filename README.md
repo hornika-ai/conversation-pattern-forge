@@ -8,7 +8,11 @@ The Public Build Lane now implements a deterministic CLI-level Corpus Atlas slic
 
 The next bounded Core milestone consumes only that checked-in `FrozenEvidenceSlice`. It extracts message-bounded `Episode` objects from explicit user intentions and normalizes them into pattern-independent `ComparableOccurrence` objects. Context-only approved conversations remain visible but do not fabricate episodes.
 
-The implementation deliberately stops before RecurringPattern, PatternAssessment, WorkflowCandidate, skill eligibility/candidates, functional promotion, Action Preview, providers, or Streamlit. Schema examples for those later components validate contracts only and are not runtime results.
+The third deterministic milestone compares eligible occurrences with versioned feature weights, lightweight TF-IDF, explicit structural agreements, a required shared guided gesture, and policy thresholds. It emits `RecurringPattern` only when at least two distinct conversations qualify and preserves every pairwise score and exclusion reason for inspection.
+
+The fourth milestone creates versioned `PatternAssessment` proposals with Pydantic validation and offline synthetic rules. Every assessment exposes its rule checks, supporting evidence IDs, input hash, uncertainties, and synthetic provenance. A `workflow` route remains a proposal only and does not create or approve a workflow.
+
+The implementation deliberately stops before WorkflowCandidate, human review state, skill eligibility/candidates, functional promotion, Action Preview, live or replay providers, or Streamlit. Schema examples for those later components validate contracts only and are not runtime results.
 
 ## System boundaries
 
@@ -26,6 +30,8 @@ python3.12 -m venv .venv
 PYTHONPATH=src .venv/bin/python -m pytest -q tests/public
 PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.milestone --check-fixtures
 PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.core_milestone --check-fixtures
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.pattern_milestone --check-fixtures
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.assessment_milestone --check-fixtures
 ```
 
 The milestone commands read only `fixtures/synthetic` and versioned local configuration, print deterministic hash summaries, and fail if checked-in public artifacts differ from a fresh render. They perform no network or provider call and require `safe_demo_mode` to remain enabled.

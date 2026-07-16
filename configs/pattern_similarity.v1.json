@@ -1,0 +1,26 @@
+{
+  "config_id": "recurring-pattern-similarity",
+  "version": "1.0.0",
+  "eligibility": {
+    "require_workflow_signal": true,
+    "exclude_unmapped": true
+  },
+  "weights": {
+    "normalized_feature_tfidf_cosine": 0.25,
+    "shared_guided_gesture": 0.20,
+    "workflow_signal": 0.15,
+    "artifact_observed": 0.05,
+    "tool_observed": 0.10,
+    "assistant_corroboration_observed": 0.10,
+    "message_structure": 0.075,
+    "boundary_reasons": 0.075
+  },
+  "tfidf": {
+    "lowercase": false,
+    "norm": "l2",
+    "smooth_idf": true,
+    "sublinear_tf": false,
+    "use_idf": true
+  },
+  "score_precision": 6
+}

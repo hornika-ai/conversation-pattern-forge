@@ -36,3 +36,22 @@ Future entries must record user decisions, Codex contributions, real functionali
 - `pip check` reported no broken requirements. The `live` extra and OpenAI SDK were not installed.
 - Corrected the anti-leak scanner so its symlink pass honors Git exclusions, matching its documented tracked/staged/unignored scope; non-ignored symlinks remain forbidden and covered by tests.
 - Revalidated the Public Build Lane under `.venv`: 49 public tests passed, 163 repository files passed the anti-leak scanner, and deterministic Core fixture hashes remained unchanged.
+
+## 2026-07-16 — Deterministic RecurringPattern detection
+
+- Implemented versioned, offline `RecurringPattern` detection over checked-in pattern-independent `ComparableOccurrence` objects.
+- Added a lightweight TF-IDF representation with scikit-learn 1.9.0, explicit feature weights, a required shared guided gesture, workflow eligibility gates, the `0.72` policy threshold, minimum shared dimensions, distinct-conversation enforcement, and deterministic ordering.
+- Preserved all pairwise component scores, shared dimensions, qualification decisions, exclusion reasons, weights, thresholds, versions, and tie-breakers in inspectable public artifacts.
+- The synthetic detector compares three eligible workflow occurrences, excludes the `unmapped` non-workflow neighbor explicitly, and emits one pattern supported by `syn-conv-001` and `syn-conv-003` at score `0.798439`.
+- Added negative tests for same-conversation pseudo-recurrence, shared structure without a shared guided gesture, a stricter threshold, input order changes, and ineligible occurrences.
+- Revalidated under Python 3.12: 57 public tests passed, 163 repository files passed the anti-leak scanner, all three milestone fixture checks reproduced their expected hashes, and `pip check` reported no broken requirements.
+- Stopped before `PatternAssessment`; no LLM, provider, workflow, skill, promotion, or UI behavior was implemented.
+
+## 2026-07-16 — Deterministic synthetic PatternAssessment proposals
+
+- Implemented Pydantic-validated `VersionedPatternAssessment` proposals derived only from versioned patterns and normalized synthetic occurrences.
+- Added versioned offline rules for the primary route and facets. The current pattern routes to `workflow` because two distinct conversations retain workflow signals and share `draft_instruction`; no descriptive facet is invented without matching evidence.
+- Recorded rule checks, supporting occurrence IDs, an input hash, deterministic rationale, three uncertainty statements, `model: null`, and `provider_call_performed: false`.
+- Kept every assessment at `status: proposed`; no ReviewDecision, approval, WorkflowCandidate, provider call, or model output was created.
+- Added negative tests for insufficient shared gestures, false model claims, invalid support cardinality/duplicates, mapping-order changes, tampered pattern hashes, and accidental workflow implementation.
+- Revalidated under Python 3.12: 65 public tests passed and the assessment artifacts reproduced exactly from the synthetic fixtures.

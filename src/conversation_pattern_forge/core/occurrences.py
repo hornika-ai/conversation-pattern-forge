@@ -38,6 +38,17 @@ class ComparableOccurrence:
             "input_hash": self.input_hash,
         }
 
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "ComparableOccurrence":
+        return cls(
+            occurrence_id=value["occurrence_id"],
+            episode_id=value["episode_id"],
+            pseudonymous_conversation_id=value["pseudonymous_conversation_id"],
+            normalized_features=value["normalized_features"],
+            normalization_version=value["normalization_version"],
+            input_hash=value["input_hash"],
+        )
+
 
 def normalize_episode(episode: Episode) -> ComparableOccurrence:
     features = episode.observed_features
