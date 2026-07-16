@@ -40,6 +40,24 @@ class FrozenEvidenceSlice:
             "slice_hash": self.slice_hash,
         }
 
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "FrozenEvidenceSlice":
+        return cls(
+            slice_id=value["slice_id"],
+            version=value["version"],
+            source_pack_hash=value["source_pack_hash"],
+            adapter_version=value["adapter_version"],
+            redaction_version=value["redaction_version"],
+            corpus_approval_id=value["corpus_approval_id"],
+            records=tuple(value["records"]),
+            slice_hash=value["slice_hash"],
+        )
+
+    def verify_hash(self) -> bool:
+        value = self.to_dict()
+        actual = value.pop("slice_hash")
+        return actual == canonical_hash(value)
+
 
 def freeze_synthetic_slice(
     conversations: tuple[SyntheticConversation, ...],

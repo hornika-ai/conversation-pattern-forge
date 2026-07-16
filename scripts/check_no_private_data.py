@@ -104,14 +104,13 @@ def _validate_dataset_manifest(root: Path, data_path: Path, errors: list[str]) -
 def scan_repository(root: Path) -> list[str]:
     root = root.resolve()
     errors: list[str] = []
+    repository_files = _repository_files(root)
 
-    for path in root.rglob("*"):
-        if ".git" in path.parts:
-            continue
+    for path in repository_files:
         if path.is_symlink():
             errors.append(f"symlink forbidden: {path.relative_to(root)}")
 
-    for path in _repository_files(root):
+    for path in repository_files:
         if not path.exists() or path.is_symlink() or not path.is_file():
             continue
         relative = path.relative_to(root)

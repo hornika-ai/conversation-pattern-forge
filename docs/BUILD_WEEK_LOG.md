@@ -18,3 +18,21 @@ Future entries must record user decisions, Codex contributions, real functionali
 - Added dependency-free representative validation for every project-owned JSON Schema; later-component objects are contract examples only, not implemented results.
 - Verified 42 public tests and the anti-leak scanner after implementation. No private pack, personal conversation, identity mapping, secret, live provider, replay, network call, external-system write, commit, push, publication, or submission was used.
 - Active model was exposed to the thread only as GPT-5; GPT-5.6 Sol and the reasoning level could not be verified or selected from the available interface, so no GPT-5.6 claim is made.
+
+## 2026-07-16 — Message-bounded Episodes and ComparableOccurrences
+
+- Created checkpoint commit `551ce4c` for the verified deterministic Corpus Atlas milestone after explicit human authorization; the concurrently created `.obsidian/` folder was preserved but excluded.
+- Implemented deterministic `Episode` extraction from the checked-in `FrozenEvidenceSlice`, with resolvable message bounds, explicit start/end reasons, configuration version, and input hashes.
+- A new explicit user intent closes the preceding episode; context-only or assistant-only evidence does not fabricate an episode.
+- Implemented `ComparableOccurrence` normalization independently of any pattern, retaining normalized work gestures, structural counts, observed evidence flags, and episode lineage without a `pattern_id`.
+- Produced four episodes and four occurrences from the five approved synthetic conversations. `syn-conv-004` remains an inspectable context-only neighbor because it contains no explicit user intent.
+- Added deterministic checked-in artifacts and manifest hashes for episodes, occurrences, and the Core milestone summary.
+- Verified 48 public tests after implementation. No private source, provider, API, external write, pattern detection, or later-stage component was used.
+
+## 2026-07-16 — Python 3.12 project environment
+
+- Created the ignored local `.venv` with Python 3.12.4 and installed only the already authorized editable `.[dev]` dependency set.
+- Verified direct installed versions: conversation-pattern-forge 0.2.0, pydantic 2.13.4, rapidfuzz 3.14.5, scikit-learn 1.9.0, streamlit 1.59.2, pytest 8.4.2, and pip 24.0.
+- `pip check` reported no broken requirements. The `live` extra and OpenAI SDK were not installed.
+- Corrected the anti-leak scanner so its symlink pass honors Git exclusions, matching its documented tracked/staged/unignored scope; non-ignored symlinks remain forbidden and covered by tests.
+- Revalidated the Public Build Lane under `.venv`: 49 public tests passed, 163 repository files passed the anti-leak scanner, and deterministic Core fixture hashes remained unchanged.

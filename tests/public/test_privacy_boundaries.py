@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 from conversation_pattern_forge.privacy.sharing_policy import public_source_allowed, safe_demo_mode_enabled
@@ -50,6 +51,18 @@ def test_scanner_rejects_symlink(tmp_path):
     target.write_text("synthetic", encoding="utf-8")
     (tmp_path / "link.txt").symlink_to(target)
     assert any("symlink forbidden" in error for error in SCANNER.scan_repository(tmp_path))
+
+
+def test_scanner_ignores_venv_symlinks_excluded_by_git(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".gitignore").write_text(".venv/\n", encoding="utf-8")
+    target = tmp_path / "synthetic-python"
+    target.write_text("synthetic", encoding="utf-8")
+    venv_bin = tmp_path / ".venv/bin"
+    venv_bin.mkdir(parents=True)
+    (venv_bin / "python").symlink_to(target)
+
+    assert not any(".venv" in error for error in SCANNER.scan_repository(tmp_path))
 
 
 def test_scanner_rejects_secret_and_personal_path(tmp_path):

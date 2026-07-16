@@ -1,0 +1,17 @@
+{
+  "context_only_conversation_ids": [
+    "syn-conv-004"
+  ],
+  "episode_count": 4,
+  "episode_extractor_version": "message-bounded-episodes/1.0.0",
+  "episode_hash": "sha256:01419c5b077b85fd575fbbaa75aff9f99fa91c241858bca6cb0c26b1164ee03c",
+  "frozen_slice_hash": "sha256:97e4a8fa686b6f2263549c671141d088280ac434bc8f25f2a33edc2892a2d7dc",
+  "frozen_slice_id": "frozen-synthetic-five-v1",
+  "milestone_version": "episodes-and-occurrences/1.0.0",
+  "normalization_version": "comparable-occurrence-normalizer/1.0.0",
+  "occurrence_count": 4,
+  "occurrence_hash": "sha256:87cd6155dfe6e4ac17b0e39d980cb78afe1a06c034173a8d03021a8111f1d517",
+  "pattern_detection_status": "not_implemented",
+  "result_hash": "sha256:0ccfc99f8c0cb13d02c2aee0d7993ed5da9766483367e1b17956fbd59e090f55",
+  "source_conversation_count": 5
+}

@@ -2,11 +2,13 @@
 
 Conversation Pattern Forge is an autonomous OpenAI Build Week lab that maps work signals in audited conversation exports, lets a human inspect and approve a corpus, and prepares reviewed workflows and optional skill candidates for controlled promotion.
 
-## First deterministic milestone
+## Implemented deterministic milestones
 
 The Public Build Lane now implements a deterministic CLI-level Corpus Atlas slice over five synthetic conversations. It provides canonical serialization for `DiscoveryRequest`, `ScanSpec`, and `ScanRun`; an offline lexical index; guided signal extraction; inspectable candidate scoring; deterministic exploratory clustering; human drill-down state; separate corpus permissions; and a reproducible `FrozenEvidenceSlice` with candidate → cluster → approval lineage.
 
-The implementation deliberately stops before Episode, ComparableOccurrence, RecurringPattern, PatternAssessment, WorkflowCandidate, skill eligibility/candidates, functional promotion, Action Preview, providers, or Streamlit. Schema examples for those later components validate contracts only and are not runtime results.
+The next bounded Core milestone consumes only that checked-in `FrozenEvidenceSlice`. It extracts message-bounded `Episode` objects from explicit user intentions and normalizes them into pattern-independent `ComparableOccurrence` objects. Context-only approved conversations remain visible but do not fabricate episodes.
+
+The implementation deliberately stops before RecurringPattern, PatternAssessment, WorkflowCandidate, skill eligibility/candidates, functional promotion, Action Preview, providers, or Streamlit. Schema examples for those later components validate contracts only and are not runtime results.
 
 ## System boundaries
 
@@ -17,15 +19,18 @@ The pre-existing forensic Parser remains the source of evidence. This lab does n
 The default path uses only synthetic or explicitly approved fixtures. It requires no private Parser pack, network connection, or OpenAI API key.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -e '.[dev]'
-pytest -q tests/public
-python3 scripts/check_no_private_data.py
-PYTHONPATH=src python3 -m conversation_pattern_forge.milestone --check-fixtures
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pip check
+.venv/bin/python scripts/check_no_private_data.py
+PYTHONPATH=src .venv/bin/python -m pytest -q tests/public
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.milestone --check-fixtures
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.core_milestone --check-fixtures
 ```
 
-The milestone command reads only `fixtures/synthetic` and versioned local configuration, prints a deterministic hash summary, and fails if checked-in public artifacts differ from a fresh render. It performs no network or provider call and requires `safe_demo_mode` to remain enabled.
+The milestone commands read only `fixtures/synthetic` and versioned local configuration, print deterministic hash summaries, and fail if checked-in public artifacts differ from a fresh render. They perform no network or provider call and require `safe_demo_mode` to remain enabled.
+
+The project environment uses Python 3.12. Do not install the `live` extra during the offline milestones; it is reserved for a separately authorized provider preflight.
 
 Supported platform for the Build Week demo: Python 3.11+ on macOS or Linux. Windows is not yet validated.
 
