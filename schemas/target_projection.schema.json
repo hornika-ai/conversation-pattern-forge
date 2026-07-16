@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:target-projection:1.0.0",
+  "title": "TargetProjection",
+  "description": "A concrete preview of an object in a destination contract, without writing it.",
+  "type": "object",
+  "required": ["projection_id", "route_packet_id", "destination", "destination_contract_version", "projected_object", "mode", "provenance_visible"],
+  "properties": {
+    "projection_id": {"type": "string"},
+    "route_packet_id": {"type": "string"},
+    "destination": {"type": "string"},
+    "destination_contract_version": {"type": "string"},
+    "projected_object": {"type": "object"},
+    "mode": {"const": "preview_only"},
+    "provenance_visible": {"const": true}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:discovery-request:1.0.0",
+  "title": "DiscoveryRequest",
+  "description": "A versioned human request for corpus discovery or drill-down.",
+  "type": "object",
+  "required": ["request_id", "version", "request_kind", "human_request", "created_at"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "version": {"type": "integer", "minimum": 1},
+    "request_kind": {"enum": ["discover", "drill_down"]},
+    "human_request": {"type": "string", "minLength": 1},
+    "scan_spec_id": {"type": ["string", "null"]},
+    "compiled_by": {"enum": ["human", "openai_live", "captured_openai_replay", "synthetic_fixture"]},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

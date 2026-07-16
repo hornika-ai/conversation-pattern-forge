@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:scan-spec:1.0.0",
+  "title": "ScanSpec",
+  "type": "object",
+  "required": ["scan_spec_id", "version", "dimensions", "weights_version", "taxonomy_version"],
+  "properties": {
+    "scan_spec_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "dimensions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "weights_version": {"type": "string"},
+    "taxonomy_version": {"type": "string"},
+    "query_constraints": {"type": "object"}
+  },
+  "additionalProperties": false
+}

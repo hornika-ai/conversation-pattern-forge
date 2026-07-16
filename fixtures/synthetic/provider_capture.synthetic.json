@@ -1,0 +1,15 @@
+{
+  "capture_id": "synthetic-provider-capture-v1",
+  "capture_kind": "synthetic_fixture",
+  "approval_status": "synthetic",
+  "provider": "synthetic_fixture",
+  "model": null,
+  "response_id": null,
+  "input_contract_hash": "synthetic-contract-hash-v1",
+  "prompt_version": "synthetic-prompt-v1",
+  "schema_version": "1.0.0",
+  "parameters": {},
+  "structured_output": {"primary_route": "workflow", "assessment_facets": ["tool_usage"]},
+  "captured_at": "2026-07-16T00:00:00Z",
+  "provenance_statement": "Synthetic fixture; not an OpenAI response and not a captured replay."
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:route-packet:1.0.0",
+  "title": "RoutePacket",
+  "type": "object",
+  "required": ["route_packet_id", "source_objects", "evidence_lineage", "review_decision_ids", "destination", "route_kind", "conditions", "compatibility_notes"],
+  "properties": {
+    "route_packet_id": {"type": "string"},
+    "source_objects": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "version"]}},
+    "evidence_lineage": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "review_decision_ids": {"type": "array", "items": {"type": "string"}},
+    "destination": {"type": "string"},
+    "route_kind": {"type": "string"},
+    "conditions": {"type": "array", "items": {"type": "string"}},
+    "project_pointers": {"type": "array", "items": {"type": "string"}},
+    "reprise_pointers": {"type": "array", "items": {"type": "string"}},
+    "compatibility_notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

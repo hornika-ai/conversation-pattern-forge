@@ -1,0 +1,10 @@
+{
+  "profile_id": "llm-wiki-v2-reference",
+  "version": "1.0.0",
+  "status": "static_reference_only",
+  "source_role": "architecture_reference",
+  "source_label": "LLM Wiki Lab V2",
+  "verified_on": "2026-07-15",
+  "reused_conventions": ["04_Traces", "05_Wiki", "07_AgentOps", "08_System/Governance"],
+  "runtime_access_required": false
+}

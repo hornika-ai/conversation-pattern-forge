@@ -1,0 +1,260 @@
+{
+  "index_hash": "sha256:15fd524b3ad508ccd903b773c169b0dc21c41ce7351ced07b5d25af1e3ab60bf",
+  "index_version": "lexical-index/1.0.0",
+  "input_hash": "sha256:05ab3891281d8fa99a552ea1120a78cae658ae5e7aa348c77ed8c72a64ff3000",
+  "postings": {
+    "a": [
+      "syn-conv-001/m001-u1#user:0:5",
+      "syn-conv-001/m001-u1#user:0:10",
+      "syn-conv-001/m001-u1#user:0:17",
+      "syn-conv-004/m004-a1#assistant:1:3",
+      "syn-conv-004/m004-a1#assistant:1:8",
+      "syn-conv-004/m004-a1#assistant:1:14"
+    ],
+    "across": [
+      "syn-conv-002/m002-u1#user:0:3"
+    ],
+    "and": [
+      "syn-conv-001/m001-u1#user:0:16",
+      "syn-conv-001/m001-a1#assistant:1:6",
+      "syn-conv-002/m002-u1#user:0:15",
+      "syn-conv-002/m002-a1#assistant:1:9",
+      "syn-conv-003/m003-u1#user:0:10",
+      "syn-conv-003/m003-a1#assistant:1:9",
+      "syn-conv-004/m004-a1#assistant:1:12"
+    ],
+    "be": [
+      "syn-conv-005/m005-a1#assistant:1:5"
+    ],
+    "can": [
+      "syn-conv-005/m005-a1#assistant:1:4"
+    ],
+    "character": [
+      "syn-conv-002/m002-u1#user:0:1"
+    ],
+    "compare": [
+      "syn-conv-003/m003-u1#user:0:0",
+      "syn-conv-003/m003-a1#assistant:1:2"
+    ],
+    "configure": [
+      "syn-conv-002/m002-u1#user:0:8",
+      "syn-conv-002/m002-a1#assistant:1:2",
+      "syn-conv-004/m004-a1#assistant:1:7"
+    ],
+    "consistent": [
+      "syn-conv-002/m002-u1#user:0:22"
+    ],
+    "constraint": [
+      "syn-conv-001/m001-a1#assistant:1:9"
+    ],
+    "constraints": [
+      "syn-conv-001/m001-u1#user:0:15"
+    ],
+    "continuity": [
+      "syn-conv-002/m002-u1#user:0:2",
+      "syn-conv-002/m002-a1#assistant:1:11"
+    ],
+    "could": [
+      "syn-conv-004/m004-a1#assistant:1:1"
+    ],
+    "create": [
+      "syn-conv-004/m004-a1#assistant:1:2"
+    ],
+    "deliverable": [
+      "syn-conv-001/m001-u1#user:0:18",
+      "syn-conv-003/m003-u1#user:0:14",
+      "syn-conv-004/m004-a1#assistant:1:15"
+    ],
+    "detailed": [
+      "syn-conv-004/m004-a1#assistant:1:4"
+    ],
+    "draft": [
+      "syn-conv-001/m001-u1#user:0:9",
+      "syn-conv-001/m001-a1#assistant:1:2"
+    ],
+    "duration": [
+      "syn-conv-002/m002-a1#assistant:1:3"
+    ],
+    "each": [
+      "syn-conv-001/m001-a1#assistant:1:8",
+      "syn-conv-003/m003-a1#assistant:1:7"
+    ],
+    "file": [
+      "syn-conv-005/m005-u1#user:0:4",
+      "syn-conv-005/m005-a1#assistant:1:3"
+    ],
+    "generate": [
+      "syn-conv-003/m003-u1#user:0:6",
+      "syn-conv-003/m003-a1#assistant:1:6"
+    ],
+    "generated": [
+      "syn-conv-002/m002-a1#assistant:1:7"
+    ],
+    "i": [
+      "syn-conv-001/m001-a1#assistant:1:0",
+      "syn-conv-002/m002-a1#assistant:1:0",
+      "syn-conv-003/m003-a1#assistant:1:0",
+      "syn-conv-004/m004-a1#assistant:1:0"
+    ],
+    "inspect": [
+      "syn-conv-002/m002-u1#user:0:12",
+      "syn-conv-002/m002-a1#assistant:1:5",
+      "syn-conv-004/m004-a1#assistant:1:10"
+    ],
+    "into": [
+      "syn-conv-001/m001-u1#user:0:4"
+    ],
+    "it": [
+      "syn-conv-002/m002-u1#user:0:17"
+    ],
+    "keep": [
+      "syn-conv-001/m001-a1#assistant:1:7"
+    ],
+    "keyframe": [
+      "syn-conv-001/m001-u1#user:0:3"
+    ],
+    "media": [
+      "syn-conv-005/m005-a1#assistant:1:2"
+    ],
+    "motion": [
+      "syn-conv-003/m003-u1#user:0:3"
+    ],
+    "one": [
+      "syn-conv-003/m003-u1#user:0:9",
+      "syn-conv-005/m005-u1#user:0:1"
+    ],
+    "package": [
+      "syn-conv-003/m003-u1#user:0:11",
+      "syn-conv-003/m003-a1#assistant:1:10",
+      "syn-conv-004/m004-a1#assistant:1:13"
+    ],
+    "packet": [
+      "syn-conv-003/m003-a1#assistant:1:13"
+    ],
+    "plan": [
+      "syn-conv-001/m001-u1#user:0:12",
+      "syn-conv-001/m001-a1#assistant:1:5"
+    ],
+    "preserve": [
+      "syn-conv-002/m002-u1#user:0:0"
+    ],
+    "preview": [
+      "syn-conv-003/m003-a1#assistant:1:8"
+    ],
+    "previews": [
+      "syn-conv-003/m003-u1#user:0:7"
+    ],
+    "prompt": [
+      "syn-conv-003/m003-u1#user:0:4",
+      "syn-conv-003/m003-a1#assistant:1:4"
+    ],
+    "rename": [
+      "syn-conv-005/m005-u1#user:0:0"
+    ],
+    "renamed": [
+      "syn-conv-005/m005-a1#assistant:1:6"
+    ],
+    "result": [
+      "syn-conv-002/m002-u1#user:0:14",
+      "syn-conv-002/m002-a1#assistant:1:8"
+    ],
+    "results": [
+      "syn-conv-004/m004-a1#assistant:1:11"
+    ],
+    "revise": [
+      "syn-conv-002/m002-u1#user:0:16",
+      "syn-conv-002/m002-a1#assistant:1:10"
+    ],
+    "select": [
+      "syn-conv-003/m003-u1#user:0:8"
+    ],
+    "selected": [
+      "syn-conv-003/m003-a1#assistant:1:12"
+    ],
+    "sequence": [
+      "syn-conv-001/m001-u1#user:0:8",
+      "syn-conv-002/m002-u1#user:0:20"
+    ],
+    "settings": [
+      "syn-conv-002/m002-u1#user:0:11",
+      "syn-conv-002/m002-a1#assistant:1:4"
+    ],
+    "short": [
+      "syn-conv-001/m001-u1#user:0:6"
+    ],
+    "shot": [
+      "syn-conv-001/m001-u1#user:0:11",
+      "syn-conv-001/m001-a1#assistant:1:4"
+    ],
+    "shots": [
+      "syn-conv-002/m002-u1#user:0:7"
+    ],
+    "so": [
+      "syn-conv-002/m002-u1#user:0:18"
+    ],
+    "stays": [
+      "syn-conv-002/m002-u1#user:0:21"
+    ],
+    "synthetic": [
+      "syn-conv-001/m001-u1#user:0:2",
+      "syn-conv-002/m002-u1#user:0:5",
+      "syn-conv-003/m003-u1#user:0:2",
+      "syn-conv-005/m005-u1#user:0:2",
+      "syn-conv-005/m005-a1#assistant:1:1"
+    ],
+    "the": [
+      "syn-conv-001/m001-a1#assistant:1:3",
+      "syn-conv-002/m002-u1#user:0:4",
+      "syn-conv-002/m002-u1#user:0:9",
+      "syn-conv-002/m002-u1#user:0:13",
+      "syn-conv-002/m002-u1#user:0:19",
+      "syn-conv-002/m002-a1#assistant:1:6",
+      "syn-conv-003/m003-u1#user:0:12",
+      "syn-conv-003/m003-a1#assistant:1:3",
+      "syn-conv-003/m003-a1#assistant:1:11",
+      "syn-conv-005/m005-a1#assistant:1:0"
+    ],
+    "this": [
+      "syn-conv-001/m001-u1#user:0:1"
+    ],
+    "three": [
+      "syn-conv-001/m001-u1#user:0:14",
+      "syn-conv-003/m003-u1#user:0:1"
+    ],
+    "tool": [
+      "syn-conv-002/m002-u1#user:0:10",
+      "syn-conv-004/m004-a1#assistant:1:9"
+    ],
+    "turn": [
+      "syn-conv-001/m001-u1#user:0:0"
+    ],
+    "variants": [
+      "syn-conv-003/m003-u1#user:0:5",
+      "syn-conv-003/m003-a1#assistant:1:5"
+    ],
+    "video": [
+      "syn-conv-001/m001-u1#user:0:7",
+      "syn-conv-002/m002-u1#user:0:6",
+      "syn-conv-003/m003-u1#user:0:13",
+      "syn-conv-004/m004-u1#user:0:0",
+      "syn-conv-004/m004-a1#assistant:1:5",
+      "syn-conv-005/m005-u1#user:0:3"
+    ],
+    "visible": [
+      "syn-conv-001/m001-a1#assistant:1:10"
+    ],
+    "will": [
+      "syn-conv-001/m001-a1#assistant:1:1",
+      "syn-conv-002/m002-a1#assistant:1:1",
+      "syn-conv-003/m003-a1#assistant:1:1"
+    ],
+    "with": [
+      "syn-conv-001/m001-u1#user:0:13"
+    ],
+    "workflow": [
+      "syn-conv-004/m004-u1#user:0:1",
+      "syn-conv-004/m004-a1#assistant:1:6"
+    ]
+  },
+  "term_count": 64
+}

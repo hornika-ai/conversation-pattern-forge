@@ -1,0 +1,10 @@
+{
+  "profile_id": "llm-wiki-v1-reference",
+  "version": "1.0.0",
+  "status": "static_reference_only",
+  "source_role": "method_reference",
+  "source_label": "LLM Wiki Lab V1",
+  "verified_on": "2026-07-15",
+  "reused_conventions": ["source_manifests", "coverage", "traceability", "validation"],
+  "runtime_access_required": false
+}

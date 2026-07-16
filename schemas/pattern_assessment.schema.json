@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:pattern-assessment:1.0.0",
+  "title": "VersionedPatternAssessment",
+  "type": "object",
+  "required": ["assessment_id", "assessment_version", "pattern_id", "supporting_occurrence_ids", "primary_route", "assessment_facets", "rationale", "uncertainties", "provider", "prompt_version", "schema_version", "structured_response", "status"],
+  "properties": {
+    "assessment_id": {"type": "string"},
+    "assessment_version": {"type": "integer", "minimum": 1},
+    "pattern_id": {"type": "string"},
+    "supporting_occurrence_ids": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "primary_route": {"enum": ["workflow", "non_workflow", "unknown"]},
+    "assessment_facets": {"type": "array", "uniqueItems": true, "items": {"enum": ["preference", "recurrent_friction", "tool_usage", "decision_heuristic"]}},
+    "rationale": {"type": "string"},
+    "uncertainties": {"type": "array", "items": {"type": "string"}},
+    "provider": {"enum": ["openai_live", "captured_openai_replay", "synthetic_fixture"]},
+    "model": {"type": ["string", "null"]},
+    "prompt_version": {"type": "string"},
+    "schema_version": {"type": "string"},
+    "parameters": {"type": "object"},
+    "structured_response": {"type": "object"},
+    "status": {"enum": ["proposed", "superseded", "rejected", "approved"]}
+  },
+  "additionalProperties": false
+}

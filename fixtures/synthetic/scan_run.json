@@ -1,0 +1,65 @@
+{
+  "adapter_version": "synthetic-fixture-adapter/1.0.0",
+  "candidate_ids": [
+    "candidate-syn-conv-003",
+    "candidate-syn-conv-002",
+    "candidate-syn-conv-001",
+    "candidate-syn-conv-005",
+    "candidate-syn-conv-004"
+  ],
+  "cluster_ids": [
+    "cluster-synthetic-video-media-v1"
+  ],
+  "counts": {
+    "approved_conversations": 5,
+    "candidates": 5,
+    "clusters": 1,
+    "conversations": 5,
+    "messages": 10
+  },
+  "hashes": {
+    "approval": "sha256:757274759fcb0070c35a38edcc43edae6476bb075736b6d2a7de9c5a96186c2d",
+    "candidates": "sha256:dcf0f6f6d29036dd77287377bfc21688ba3f1683d01f8d41f62bcfc418cd8574",
+    "cluster": "sha256:df2ab8977a3a22f42e97a33d206d0d44527029553e4d37745d2458a1f376e7fa",
+    "frozen_evidence_slice": "sha256:97e4a8fa686b6f2263549c671141d088280ac434bc8f25f2a33edc2892a2d7dc",
+    "lexical_index": "sha256:15fd524b3ad508ccd903b773c169b0dc21c41ce7351ced07b5d25af1e3ab60bf",
+    "scan_spec": "sha256:1c2991d85fb93adbe93f48a4f47ec6ed566a7e6dc96cfdd1beb1274901cfa6de",
+    "source_fixture_file": "sha256:bf0a1cf5b879233f62619e9ea8828a2b0f9d4b5ec048feb7cd7e2246627431d2"
+  },
+  "index_version": "lexical-index/1.0.0",
+  "input_hash": "sha256:05ab3891281d8fa99a552ea1120a78cae658ae5e7aa348c77ed8c72a64ff3000",
+  "pack_id": "synthetic-corpus-atlas-demo-v2",
+  "result_hash": "sha256:64518a4439792da22f8846389c2e4ce928d97714d89ff52f76dc8673b248669d",
+  "safe_demo_mode": true,
+  "scan_run_id": "scan-run-synthetic-64518a443979",
+  "scan_spec_id": "scan-spec-synthetic-v1",
+  "source_class": "synthetic",
+  "thresholds": {
+    "candidate_cluster_threshold": 0.58,
+    "minimum_guided_gestures_for_workflow_signal": 2,
+    "minimum_shared_dimensions": 2
+  },
+  "tie_breakers": [
+    "pseudonymous_conversation_id_ascending",
+    "score_descending_then_conversation_id_ascending"
+  ],
+  "versions": {
+    "adapter": "synthetic-fixture-adapter/1.0.0",
+    "candidate_scorer": "candidate-scorer/1.0.0",
+    "detection_policy": "1.0.0",
+    "index": "lexical-index/1.0.0",
+    "milestone": "deterministic-atlas-slice/1.0.0",
+    "scan_spec": "1.0.0",
+    "signal_extractor": "guided-signals/1.0.0",
+    "taxonomy": "1.0.0",
+    "weights": "1.0.0"
+  },
+  "weights": {
+    "assistant_corroborating_step_or_result": 1.0,
+    "explicit_work_gesture": 2.0,
+    "isolated_theme_mention": 0.5,
+    "observed_file_artifact_tool_or_model": 1.0,
+    "user_expected_result": 2.0,
+    "user_goal_constraint_correction_refusal_decision": 3.0
+  }
+}

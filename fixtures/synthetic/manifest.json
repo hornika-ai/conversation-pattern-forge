@@ -1,0 +1,27 @@
+{
+  "dataset_id": "conversation-pattern-forge-deterministic-milestone-v2",
+  "source_class": "synthetic",
+  "redaction_version": "not_applicable_synthetic_v1",
+  "approval_status": "synthetic_public_fixture",
+  "approved_at": "2026-07-16T00:00:00Z",
+  "restrictions_of_use": [
+    "demo_and_tests_only",
+    "must_not_be_presented_as_personal_export_data",
+    "must_not_be_presented_as_openai_model_output"
+  ],
+  "content_hashes": {
+    "candidate_cluster.json": "sha256:d76abb746153ee4ff30d438fb2b881fad767c7b4aacae9737aeacb122383502a",
+    "conversation_candidates.jsonl": "sha256:904eec86d96b07470c3922e18663be9e8b36030341c14668e96902284e7157be",
+    "corpus_approval.json": "sha256:977b43e29ef05a086145d16ce8965b02ac3002e5f877f7d481c47bbbf0e96659",
+    "corpus_atlas_demo.jsonl": "sha256:bf0a1cf5b879233f62619e9ea8828a2b0f9d4b5ec048feb7cd7e2246627431d2",
+    "discovery_request.json": "sha256:8c8be307c8441dcdb8be13adf18243a661a2dd6eba90a2af66276614c25ed8a0",
+    "drill_down_state.json": "sha256:a33d0b783342973b0cddf339bfafdc5b5ceecf8be0f3feb8f66bb2f49d514748",
+    "five_conversation_approved_slice.jsonl": "sha256:bdaff3f9c7aa68c4786e54c6373eb28944ac1750bd7795a6b14cbca54d99911f",
+    "frozen_evidence_slice.json": "sha256:5952b47d9769c005bc1b019b209f1e73cbae3fd1b1797ae564630b3104dcdf59",
+    "lexical_index.json": "sha256:e3e6fae2ac61a1e22587d36ad1b6b1bb34606c69568e18918eeb6f49b1d5f9a0",
+    "milestone_summary.json": "sha256:2e91c660ef6f3c6bff83826c9b78ca337be2f171ed5bf61505f73795c1e55acb",
+    "provider_capture.synthetic.json": "sha256:18365dab04dd51728f91d2b69aaa1eb50e4be891043deb5de3c832c7beef5ccb",
+    "scan_run.json": "sha256:e1ff684bd4c03834a5c455627929bc746c6c2b038403569c32c487f5c9e940e6",
+    "scan_spec.json": "sha256:30b0e34746c49358ea4b4205f6b666c484393714158524b50915c8904b344cb9"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:frozen-evidence-slice:1.0.0",
+  "title": "FrozenEvidenceSlice",
+  "description": "The only neutral runtime representation emitted by the V5 adapter boundary.",
+  "type": "object",
+  "required": ["slice_id", "version", "source_pack_hash", "adapter_version", "redaction_version", "corpus_approval_id", "records", "slice_hash"],
+  "properties": {
+    "slice_id": {"type": "string"},
+    "version": {"type": "integer", "minimum": 1},
+    "source_pack_hash": {"type": "string", "pattern": "^sha256:"},
+    "adapter_version": {"type": "string"},
+    "redaction_version": {"type": "string"},
+    "corpus_approval_id": {"type": "string"},
+    "records": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "slice_hash": {"type": "string", "pattern": "^sha256:"}
+  },
+  "additionalProperties": false
+}

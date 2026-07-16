@@ -1,0 +1,13 @@
+{
+  "config_id": "scan-weights",
+  "version": "1.0.0",
+  "weights": {
+    "user_goal_constraint_correction_refusal_decision": 3.0,
+    "user_expected_result": 2.0,
+    "explicit_work_gesture": 2.0,
+    "observed_file_artifact_tool_or_model": 1.0,
+    "assistant_corroborating_step_or_result": 1.0,
+    "isolated_theme_mention": 0.5
+  },
+  "guard": "assistant_text_alone_must_not_create_human_intent"
+}

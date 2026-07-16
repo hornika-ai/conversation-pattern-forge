@@ -1,0 +1,30 @@
+{
+  "config_id": "atlas-taxonomy",
+  "version": "1.0.0",
+  "dimensions": [
+    "theme",
+    "human_intent",
+    "work_gesture",
+    "artifact_role",
+    "observed_tool_or_model",
+    "project_or_context",
+    "recurrent_friction_signal",
+    "decision_signal",
+    "expected_or_observed_result"
+  ],
+  "work_gestures": [
+    "frame_intent",
+    "specify_constraints",
+    "collect_reference",
+    "compare_options",
+    "draft_instruction",
+    "configure_tool",
+    "execute_or_generate",
+    "inspect_result",
+    "revise",
+    "select",
+    "package_or_deliver",
+    "unmapped"
+  ],
+  "unknown_bucket": "other_observed_signals"
+}

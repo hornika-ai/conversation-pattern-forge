@@ -1,0 +1,146 @@
+{
+  "adapter_version": "synthetic-fixture-adapter/1.0.0",
+  "corpus_approval_id": "approval-synthetic-five-v1",
+  "records": [
+    {
+      "candidate_cluster_id": "cluster-synthetic-video-media-v1",
+      "candidate_hash": "sha256:66fcfa621927b1ae6b6a741f8c56c0ad8e813c8d06c2c015ac7792887881e409",
+      "candidate_id": "candidate-syn-conv-001",
+      "corpus_approval_id": "approval-synthetic-five-v1",
+      "evidence_refs": [
+        "syn-conv-001/m001-a1",
+        "syn-conv-001/m001-u1"
+      ],
+      "fixture_version": "2.0.0",
+      "messages": [
+        {
+          "message_ref": "m001-u1",
+          "role": "user",
+          "text": "Turn this synthetic keyframe into a short video sequence. Draft a shot plan with three constraints and a deliverable."
+        },
+        {
+          "message_ref": "m001-a1",
+          "role": "assistant",
+          "text": "I will draft the shot plan and keep each constraint visible."
+        }
+      ],
+      "provenance_statement": "Synthetic fixture; not personal data, anonymized data, an OpenAI response, or a live replay.",
+      "pseudonymous_conversation_id": "syn-conv-001",
+      "record_hash": "sha256:a697527802547bd995346a261762dc5d6ea0b5871b13341efb64b9f968f84411",
+      "source_class": "synthetic"
+    },
+    {
+      "candidate_cluster_id": "cluster-synthetic-video-media-v1",
+      "candidate_hash": "sha256:38ce7cc8b78bd6155d3d919516751a9afc971eab8f5619dbfb719aedef1eb8ea",
+      "candidate_id": "candidate-syn-conv-002",
+      "corpus_approval_id": "approval-synthetic-five-v1",
+      "evidence_refs": [
+        "syn-conv-002/m002-a1",
+        "syn-conv-002/m002-u1"
+      ],
+      "fixture_version": "2.0.0",
+      "messages": [
+        {
+          "message_ref": "m002-u1",
+          "role": "user",
+          "text": "Preserve character continuity across the synthetic video shots. Configure the tool settings, inspect the result, and revise it so the sequence stays consistent."
+        },
+        {
+          "message_ref": "m002-a1",
+          "role": "assistant",
+          "text": "I will configure duration settings, inspect the generated result, and revise continuity."
+        }
+      ],
+      "provenance_statement": "Synthetic fixture; not personal data, anonymized data, an OpenAI response, or a live replay.",
+      "pseudonymous_conversation_id": "syn-conv-002",
+      "record_hash": "sha256:dd517467ea356615f6d4bbb7a394ca7456de76b820c57152477a3cb642e369d6",
+      "source_class": "synthetic"
+    },
+    {
+      "candidate_cluster_id": "cluster-synthetic-video-media-v1",
+      "candidate_hash": "sha256:739a2f272c6b37220981072444c75ac83829d0405704ffa428288caee1c4ff5b",
+      "candidate_id": "candidate-syn-conv-003",
+      "corpus_approval_id": "approval-synthetic-five-v1",
+      "evidence_refs": [
+        "syn-conv-003/m003-a1",
+        "syn-conv-003/m003-u1"
+      ],
+      "fixture_version": "2.0.0",
+      "messages": [
+        {
+          "message_ref": "m003-u1",
+          "role": "user",
+          "text": "Compare three synthetic motion prompt variants, generate previews, select one, and package the video deliverable."
+        },
+        {
+          "message_ref": "m003-a1",
+          "role": "assistant",
+          "text": "I will compare the prompt variants, generate each preview, and package the selected packet."
+        }
+      ],
+      "provenance_statement": "Synthetic fixture; not personal data, anonymized data, an OpenAI response, or a live replay.",
+      "pseudonymous_conversation_id": "syn-conv-003",
+      "record_hash": "sha256:2bae0477fd0b84b1862ac28a6ba381a136b7f731b3d7b3e403489e86dc477e22",
+      "source_class": "synthetic"
+    },
+    {
+      "candidate_cluster_id": "cluster-synthetic-video-media-v1",
+      "candidate_hash": "sha256:16fa6ba08cb5ab0a6d5ad022090a869d551b4de3fe3e686fd14f84eab971b63f",
+      "candidate_id": "candidate-syn-conv-004",
+      "corpus_approval_id": "approval-synthetic-five-v1",
+      "evidence_refs": [
+        "syn-conv-004/m004-a1",
+        "syn-conv-004/m004-u1"
+      ],
+      "fixture_version": "2.0.0",
+      "messages": [
+        {
+          "message_ref": "m004-u1",
+          "role": "user",
+          "text": "Video workflow."
+        },
+        {
+          "message_ref": "m004-a1",
+          "role": "assistant",
+          "text": "I could create a detailed video workflow, configure a tool, inspect results, and package a deliverable."
+        }
+      ],
+      "provenance_statement": "Synthetic fixture; not personal data, anonymized data, an OpenAI response, or a live replay.",
+      "pseudonymous_conversation_id": "syn-conv-004",
+      "record_hash": "sha256:4c41de78f020005650b5c619a83b16611ffc095e3d0a3ceaf578a9e2993ca741",
+      "source_class": "synthetic"
+    },
+    {
+      "candidate_cluster_id": "cluster-synthetic-video-media-v1",
+      "candidate_hash": "sha256:646dda3976fd2b13f1f31bc75ad430be1897ece27c7f8a3f4fd876fe2a3b1af5",
+      "candidate_id": "candidate-syn-conv-005",
+      "corpus_approval_id": "approval-synthetic-five-v1",
+      "evidence_refs": [
+        "syn-conv-005/m005-a1",
+        "syn-conv-005/m005-u1"
+      ],
+      "fixture_version": "2.0.0",
+      "messages": [
+        {
+          "message_ref": "m005-u1",
+          "role": "user",
+          "text": "Rename one synthetic video file."
+        },
+        {
+          "message_ref": "m005-a1",
+          "role": "assistant",
+          "text": "The synthetic media file can be renamed."
+        }
+      ],
+      "provenance_statement": "Synthetic fixture; not personal data, anonymized data, an OpenAI response, or a live replay.",
+      "pseudonymous_conversation_id": "syn-conv-005",
+      "record_hash": "sha256:eac8eb6332e77ae55b75ee2dbd3c9e8a45e6753e36c9e9ecf36ba3c1095b34d3",
+      "source_class": "synthetic"
+    }
+  ],
+  "redaction_version": "not_applicable_synthetic_v1",
+  "slice_hash": "sha256:97e4a8fa686b6f2263549c671141d088280ac434bc8f25f2a33edc2892a2d7dc",
+  "slice_id": "frozen-synthetic-five-v1",
+  "source_pack_hash": "sha256:bf0a1cf5b879233f62619e9ea8828a2b0f9d4b5ec048feb7cd7e2246627431d2",
+  "version": 1
+}

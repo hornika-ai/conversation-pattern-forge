@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:review-decision:1.0.0",
+  "title": "ReviewDecision",
+  "description": "An append-only decision targeting one exact object version.",
+  "type": "object",
+  "required": ["review_id", "target_type", "target_id", "target_version", "decision", "rationale", "evidence_ids_inspected", "reviewed_at"],
+  "properties": {
+    "review_id": {"type": "string"},
+    "target_type": {"enum": ["pattern_assessment", "workflow_candidate", "skill_candidate", "promotion_plan"]},
+    "target_id": {"type": "string"},
+    "target_version": {"type": "integer", "minimum": 1},
+    "decision": {"enum": ["approve", "reject", "needs_revision", "reclassify"]},
+    "rationale": {"type": "string", "minLength": 1},
+    "proposed_patch": {"type": ["object", "null"]},
+    "reclassification": {"enum": ["workflow", "non_workflow", "unknown", null]},
+    "evidence_ids_inspected": {"type": "array", "items": {"type": "string"}},
+    "supersedes_review_id": {"type": ["string", "null"]},
+    "reviewed_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,10 @@
+{
+  "profile_id": "obsidian-vault-reference",
+  "version": "1.0.0",
+  "status": "static_reference_only",
+  "source_role": "architecture_reference",
+  "source_label": "Obsidian Vault boundary map",
+  "verified_on": "2026-07-15",
+  "reused_conventions": ["durable_meaning", "decisions", "memory", "one_physical_home_multiple_logical_views"],
+  "runtime_access_required": false
+}

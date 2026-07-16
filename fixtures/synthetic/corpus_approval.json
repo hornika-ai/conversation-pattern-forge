@@ -1,0 +1,19 @@
+{
+  "approval_hash": "sha256:757274759fcb0070c35a38edcc43edae6476bb075736b6d2a7de9c5a96186c2d",
+  "approval_id": "approval-synthetic-five-v1",
+  "approved_at": "2026-07-16T00:00:00Z",
+  "approved_candidate_ids": [
+    "candidate-syn-conv-001",
+    "candidate-syn-conv-002",
+    "candidate-syn-conv-003",
+    "candidate-syn-conv-004",
+    "candidate-syn-conv-005"
+  ],
+  "candidate_cluster_id": "cluster-synthetic-video-media-v1",
+  "permissions": {
+    "approved_for_local_analysis": true,
+    "approved_for_model_processing": false,
+    "approved_for_public_demo": true,
+    "approved_for_repository": true
+  }
+}

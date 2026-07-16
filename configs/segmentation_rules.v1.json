@@ -1,0 +1,8 @@
+{
+  "config_id": "episode-segmentation",
+  "version": "1.0.0",
+  "starts_on": ["user_goal", "user_constraint", "user_production_request", "user_correction", "user_decision"],
+  "ends_on": ["new_distinct_user_intent", "configured_structural_break", "continuity_gap", "conversation_end"],
+  "requires_resolvable_message_bounds": true,
+  "llm_segmentation_allowed": false
+}

@@ -1,0 +1,10 @@
+{
+  "profile_id": "minivault-reference",
+  "version": "1.0.0",
+  "status": "static_reference_only",
+  "source_role": "pilot_reference",
+  "source_label": "KlingAI LLM Wiki MiniVault",
+  "verified_on": "2026-07-15",
+  "reused_conventions": ["tools", "models", "sources", "runs"],
+  "runtime_access_required": false
+}

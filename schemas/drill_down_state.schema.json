@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:drill-down-state:1.0.0",
+  "title": "DrillDownState",
+  "type": "object",
+  "required": ["drill_down_id", "candidate_cluster_id", "ordered_candidate_ids", "inspected_candidate_ids", "selected_candidate_id", "tie_breaker", "status"],
+  "properties": {
+    "drill_down_id": {"type": "string"},
+    "candidate_cluster_id": {"type": "string"},
+    "ordered_candidate_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "inspected_candidate_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "selected_candidate_id": {"type": ["string", "null"]},
+    "tie_breaker": {"type": "string"},
+    "status": {"enum": ["inspection_required", "in_progress", "ready_for_approval"]}
+  },
+  "additionalProperties": false
+}

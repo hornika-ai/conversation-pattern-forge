@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:skill-eligibility:1.0.0",
+  "title": "SkillEligibilityCheck",
+  "type": "object",
+  "required": ["check_id", "workflow_id", "workflow_version", "workflow_review_id", "criteria", "eligible", "checked_at"],
+  "properties": {
+    "check_id": {"type": "string"},
+    "workflow_id": {"type": "string"},
+    "workflow_version": {"type": "integer", "minimum": 1},
+    "workflow_review_id": {"type": "string"},
+    "criteria": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "boolean"}},
+    "eligible": {"type": "boolean"},
+    "rationale": {"type": "array", "items": {"type": "string"}},
+    "checked_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

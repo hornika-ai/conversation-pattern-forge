@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:promotion-plan:1.0.0",
+  "title": "PromotionPlan",
+  "type": "object",
+  "required": ["plan_id", "source_object_type", "source_object_id", "source_version", "review_state", "eligibility_reason", "missing_conditions", "policy_version", "proposed_destination", "mode"],
+  "properties": {
+    "plan_id": {"type": "string"},
+    "source_object_type": {"type": "string"},
+    "source_object_id": {"type": "string"},
+    "source_version": {"type": "integer", "minimum": 1},
+    "review_state": {"type": "string"},
+    "eligibility_reason": {"type": "array", "items": {"type": "string"}},
+    "missing_conditions": {"type": "array", "items": {"type": "string"}},
+    "policy_version": {"type": "string"},
+    "proposed_destination": {"type": "string"},
+    "mode": {"const": "preview_only"}
+  },
+  "additionalProperties": false
+}

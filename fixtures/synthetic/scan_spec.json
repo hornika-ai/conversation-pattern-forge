@@ -1,0 +1,22 @@
+{
+  "dimensions": [
+    "theme",
+    "human_intent",
+    "work_gesture",
+    "artifact_role",
+    "observed_tool_or_model",
+    "project_or_context",
+    "recurrent_friction_signal",
+    "decision_signal",
+    "expected_or_observed_result"
+  ],
+  "query_constraints": {
+    "minimum_guided_gestures_for_workflow_signal": 2,
+    "safe_demo_mode": true,
+    "source_class": "synthetic"
+  },
+  "scan_spec_id": "scan-spec-synthetic-v1",
+  "taxonomy_version": "1.0.0",
+  "version": "1.0.0",
+  "weights_version": "1.0.0"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:provider-capture:1.0.0",
+  "title": "ProviderCapture",
+  "type": "object",
+  "required": ["capture_id", "capture_kind", "approval_status", "provider", "input_contract_hash", "prompt_version", "schema_version", "parameters", "structured_output", "captured_at", "provenance_statement"],
+  "properties": {
+    "capture_id": {"type": "string"},
+    "capture_kind": {"enum": ["openai_live", "captured_openai_replay", "synthetic_fixture"]},
+    "approval_status": {"enum": ["private_unapproved", "approved_replay", "synthetic"]},
+    "provider": {"enum": ["openai_live", "captured_openai_replay", "synthetic_fixture"]},
+    "model": {"type": ["string", "null"]},
+    "response_id": {"type": ["string", "null"]},
+    "input_contract_hash": {"type": "string"},
+    "prompt_version": {"type": "string"},
+    "schema_version": {"type": "string"},
+    "parameters": {"type": "object"},
+    "structured_output": {"type": "object"},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "provenance_statement": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"capture_kind": {"const": "synthetic_fixture"}}}, "then": {"properties": {"provider": {"const": "synthetic_fixture"}, "model": {"type": "null"}, "response_id": {"type": "null"}, "approval_status": {"const": "synthetic"}}}}
+  ],
+  "additionalProperties": false
+}

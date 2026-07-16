@@ -1,0 +1,27 @@
+{
+  "approval_hash": "sha256:757274759fcb0070c35a38edcc43edae6476bb075736b6d2a7de9c5a96186c2d",
+  "candidate_hashes": {
+    "candidate-syn-conv-001": "sha256:66fcfa621927b1ae6b6a741f8c56c0ad8e813c8d06c2c015ac7792887881e409",
+    "candidate-syn-conv-002": "sha256:38ce7cc8b78bd6155d3d919516751a9afc971eab8f5619dbfb719aedef1eb8ea",
+    "candidate-syn-conv-003": "sha256:739a2f272c6b37220981072444c75ac83829d0405704ffa428288caee1c4ff5b",
+    "candidate-syn-conv-004": "sha256:16fa6ba08cb5ab0a6d5ad022090a869d551b4de3fe3e686fd14f84eab971b63f",
+    "candidate-syn-conv-005": "sha256:646dda3976fd2b13f1f31bc75ad430be1897ece27c7f8a3f4fd876fe2a3b1af5"
+  },
+  "cluster_hash": "sha256:df2ab8977a3a22f42e97a33d206d0d44527029553e4d37745d2458a1f376e7fa",
+  "conversation_count": 5,
+  "input_hash": "sha256:05ab3891281d8fa99a552ea1120a78cae658ae5e7aa348c77ed8c72a64ff3000",
+  "lexical_index_hash": "sha256:15fd524b3ad508ccd903b773c169b0dc21c41ce7351ced07b5d25af1e3ab60bf",
+  "message_count": 10,
+  "milestone_version": "deterministic-atlas-slice/1.0.0",
+  "result_hash": "sha256:64518a4439792da22f8846389c2e4ce928d97714d89ff52f76dc8673b248669d",
+  "scan_run_id": "scan-run-synthetic-64518a443979",
+  "slice_hash": "sha256:97e4a8fa686b6f2263549c671141d088280ac434bc8f25f2a33edc2892a2d7dc",
+  "unmapped_candidate_ids": [
+    "candidate-syn-conv-005"
+  ],
+  "workflow_signal_candidate_ids": [
+    "candidate-syn-conv-001",
+    "candidate-syn-conv-002",
+    "candidate-syn-conv-003"
+  ]
+}

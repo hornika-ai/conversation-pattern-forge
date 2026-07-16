@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:scan-run:1.0.0",
+  "title": "ScanRun",
+  "description": "A reproducible execution of a ScanSpec on one validated pack.",
+  "type": "object",
+  "required": ["scan_run_id", "scan_spec_id", "pack_id", "adapter_version", "index_version", "counts", "input_hash", "result_hash"],
+  "properties": {
+    "scan_run_id": {"type": "string"},
+    "scan_spec_id": {"type": "string"},
+    "pack_id": {"type": "string"},
+    "adapter_version": {"type": "string"},
+    "index_version": {"type": "string"},
+    "counts": {"type": "object", "required": ["conversations", "messages"], "properties": {"conversations": {"type": "integer", "minimum": 0}, "messages": {"type": "integer", "minimum": 0}}},
+    "input_hash": {"type": "string", "pattern": "^sha256:"},
+    "result_hash": {"type": "string", "pattern": "^sha256:"}
+  },
+  "additionalProperties": true
+}

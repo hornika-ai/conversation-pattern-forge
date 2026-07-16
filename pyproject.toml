@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "conversation-pattern-forge"
+version = "0.1.0"
+description = "Build Week scaffold for evidence-grounded conversation pattern discovery and controlled promotion."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.7,<3",
+  "rapidfuzz>=3.9,<4",
+  "scikit-learn>=1.5,<2",
+  "streamlit>=1.36,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+live = ["openai>=1,<3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "private_pack: opt-in integration test requiring an external private Parser pack",
+]

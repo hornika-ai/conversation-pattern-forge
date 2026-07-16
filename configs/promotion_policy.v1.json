@@ -1,0 +1,14 @@
+{
+  "config_id": "promotion-policy",
+  "version": "1.0.0",
+  "mode": "preview_only",
+  "automatic_external_writes": false,
+  "routes": {
+    "scan_evidence_slice_run": "04_Traces",
+    "assessment_and_decisions": "08_System/Governance",
+    "approved_workflow": "05_Wiki",
+    "approved_skill": "07_AgentOps",
+    "project_context_pointer": "project_capsule",
+    "circulation_and_reprise": "WorkspaceIA"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:recurring-pattern:1.0.0",
+  "title": "RecurringPattern",
+  "type": "object",
+  "required": ["pattern_id", "occurrence_ids", "distinct_conversation_count", "compared_features", "weights", "thresholds", "detector_version", "input_hash"],
+  "properties": {
+    "pattern_id": {"type": "string"},
+    "occurrence_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+    "distinct_conversation_count": {"type": "integer", "minimum": 2},
+    "compared_features": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "weights": {"type": "object"},
+    "thresholds": {"type": "object"},
+    "detector_version": {"type": "string"},
+    "input_hash": {"type": "string", "pattern": "^sha256:"}
+  },
+  "additionalProperties": false
+}

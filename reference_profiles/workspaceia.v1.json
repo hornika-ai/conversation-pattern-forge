@@ -1,0 +1,10 @@
+{
+  "profile_id": "workspaceia-reference",
+  "version": "1.0.0",
+  "status": "static_reference_only",
+  "source_role": "method_reference",
+  "source_label": "WorkspaceIA control plane",
+  "verified_on": "2026-07-15",
+  "reused_conventions": ["routing", "retromaps", "handoffs", "reprise"],
+  "runtime_access_required": false
+}

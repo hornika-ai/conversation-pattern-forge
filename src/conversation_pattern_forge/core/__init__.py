@@ -1,0 +1,1 @@
+"""Pattern Forge Core package."""

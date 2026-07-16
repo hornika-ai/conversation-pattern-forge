@@ -1,0 +1,11 @@
+{
+  "config_id": "pattern-detection-policy",
+  "version": "1.0.0",
+  "minimum_distinct_conversations": 2,
+  "minimum_shared_dimensions": 2,
+  "pattern_similarity_threshold": 0.72,
+  "candidate_cluster_threshold": 0.58,
+  "tie_breaker": "pseudonymous_conversation_id_ascending",
+  "primary_routes": ["workflow", "non_workflow", "unknown"],
+  "assessment_facets": ["preference", "recurrent_friction", "tool_usage", "decision_heuristic"]
+}

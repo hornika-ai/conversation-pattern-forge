@@ -1,0 +1,54 @@
+# Conversation Pattern Forge
+
+Conversation Pattern Forge is an autonomous OpenAI Build Week lab that maps work signals in audited conversation exports, lets a human inspect and approve a corpus, and prepares reviewed workflows and optional skill candidates for controlled promotion.
+
+## First deterministic milestone
+
+The Public Build Lane now implements a deterministic CLI-level Corpus Atlas slice over five synthetic conversations. It provides canonical serialization for `DiscoveryRequest`, `ScanSpec`, and `ScanRun`; an offline lexical index; guided signal extraction; inspectable candidate scoring; deterministic exploratory clustering; human drill-down state; separate corpus permissions; and a reproducible `FrozenEvidenceSlice` with candidate → cluster → approval lineage.
+
+The implementation deliberately stops before Episode, ComparableOccurrence, RecurringPattern, PatternAssessment, WorkflowCandidate, skill eligibility/candidates, functional promotion, Action Preview, providers, or Streamlit. Schema examples for those later components validate contracts only and are not runtime results.
+
+## System boundaries
+
+The pre-existing forensic Parser remains the source of evidence. This lab does not import or modify its code. Obsidian, LLM Wiki, MiniVault, Morpheiai, WorkspaceIA, Threadfield, and `_AIProjects` are references or future destinations only; this repository never writes to them during the MVP.
+
+## Public Build Lane
+
+The default path uses only synthetic or explicitly approved fixtures. It requires no private Parser pack, network connection, or OpenAI API key.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -e '.[dev]'
+pytest -q tests/public
+python3 scripts/check_no_private_data.py
+PYTHONPATH=src python3 -m conversation_pattern_forge.milestone --check-fixtures
+```
+
+The milestone command reads only `fixtures/synthetic` and versioned local configuration, prints a deterministic hash summary, and fails if checked-in public artifacts differ from a fresh render. It performs no network or provider call and requires `safe_demo_mode` to remain enabled.
+
+Supported platform for the Build Week demo: Python 3.11+ on macOS or Linux. Windows is not yet validated.
+
+## Provider modes
+
+- `openai_live`: future optional live integration, requiring a separate credential decision and explicit model-processing approval.
+- `captured_openai_replay`: future replay of an authentic, redacted, approved provider capture.
+- `synthetic_fixture`: offline test data that does not claim OpenAI provenance.
+
+No live or captured-replay provider is implemented or called by this milestone.
+
+## Private Validation Lane
+
+Private tests are opt-in and require an external pack path. They are excluded from public CI and must not be run in the Codex session submitted through `/feedback`.
+
+```bash
+RUN_PRIVATE_PACK_TESTS=1 PRIVATE_PARSER_PACK_PATH=/external/path pytest -q tests/private_opt_in
+```
+
+Do not place private data inside this repository, even temporarily.
+
+## Build Week provenance
+
+Pre-existing work includes the Parser and the referenced knowledge-system experiments. New Build Week work begins after 13 July 2026 and lives in this repository. User decisions, Codex contributions, and any real GPT-5.6 use must be documented separately and truthfully. A synthetic fixture is never evidence of GPT-5.6 use.
+
+See `docs/IMPLEMENTATION_HANDOFF.md` for the next implementation thread, `docs/SECURITY.md` for data safety, and `docs/SUBMISSION_CHECKLIST.md` for the Devpost path.

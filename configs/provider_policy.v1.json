@@ -1,0 +1,9 @@
+{
+  "config_id": "provider-policy",
+  "version": "1.0.0",
+  "safe_demo_mode_default": true,
+  "modes": ["openai_live", "captured_openai_replay", "synthetic_fixture"],
+  "live_requires": ["explicit_model_processing_approval", "redacted_minimal_slice", "credential_decision", "model_preflight"],
+  "private_payloads_allowed": false,
+  "offline_default": true
+}

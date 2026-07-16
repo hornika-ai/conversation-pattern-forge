@@ -1,0 +1,5 @@
+{"slice_id":"syn-slice-v1","conversation_id":"syn-conv-001","approval_status":"synthetic","included_for":"positive_occurrence","content":"Synthetic keyframe planning episode."}
+{"slice_id":"syn-slice-v1","conversation_id":"syn-conv-002","approval_status":"synthetic","included_for":"positive_occurrence","content":"Synthetic continuity correction episode."}
+{"slice_id":"syn-slice-v1","conversation_id":"syn-conv-003","approval_status":"synthetic","included_for":"positive_occurrence","content":"Synthetic prompt comparison and selection episode."}
+{"slice_id":"syn-slice-v1","conversation_id":"syn-conv-004","approval_status":"synthetic","included_for":"negative_neighbor","content":"Synthetic theme-only discussion."}
+{"slice_id":"syn-slice-v1","conversation_id":"syn-conv-005","approval_status":"synthetic","included_for":"negative_neighbor","content":"Synthetic file operation without reusable sequence."}

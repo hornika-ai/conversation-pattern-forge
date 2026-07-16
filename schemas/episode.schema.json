@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:episode:1.0.0",
+  "title": "Episode",
+  "type": "object",
+  "required": ["episode_id", "pseudonymous_conversation_id", "start_message_ref", "end_message_ref", "message_refs", "observed_features", "extractor_version", "input_hash"],
+  "properties": {
+    "episode_id": {"type": "string"},
+    "pseudonymous_conversation_id": {"type": "string"},
+    "start_message_ref": {"type": "string"},
+    "end_message_ref": {"type": "string"},
+    "message_refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "observed_features": {"type": "object"},
+    "extractor_version": {"type": "string"},
+    "input_hash": {"type": "string", "pattern": "^sha256:"}
+  },
+  "additionalProperties": false
+}
