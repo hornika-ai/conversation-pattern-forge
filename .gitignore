@@ -39,6 +39,8 @@ messages.json
 messages.jsonl
 user.json
 shared_conversations.json
+!contracts/upstream/parser/openai-obsidian-pack-v1.4/synthetic-example/pack/90_Evidence/conversations.jsonl
+!contracts/upstream/parser/openai-obsidian-pack-v1.4/synthetic-example/pack/90_Evidence/messages.jsonl
 *.sqlite
 *.sqlite3
 *.db

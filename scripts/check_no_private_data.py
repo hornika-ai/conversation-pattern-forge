@@ -9,6 +9,7 @@ names only; it never prints matched payloads.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -35,6 +36,23 @@ PUBLIC_DATA_PREFIXES = (
     Path("tests/fixtures/synthetic"),
 )
 MAX_DATA_BYTES = 1_000_000
+TRUSTED_PARSER_CONTRACT_PREFIX = Path(
+    "contracts/upstream/parser/openai-obsidian-pack-v1.4"
+)
+TRUSTED_PARSER_CONTRACT_PROVENANCE = Path(
+    "contracts/upstream/parser/openai-obsidian-pack-v1.4.provenance.json"
+)
+TRUSTED_PARSER_CONTRACT_MANIFEST_SHA256 = (
+    "0a34477cb5378fe606a412966c6eae9f65ddf59053f191387e01eb9735ec78e2"
+)
+TRUSTED_PARSER_EXPORT_RECORDS = frozenset(
+    {
+        TRUSTED_PARSER_CONTRACT_PREFIX
+        / "synthetic-example/pack/90_Evidence/conversations.jsonl",
+        TRUSTED_PARSER_CONTRACT_PREFIX
+        / "synthetic-example/pack/90_Evidence/messages.jsonl",
+    }
+)
 
 SECRET_PATTERNS = (
     re.compile(r"sk-[A-Za-z0-9_-]{20,}"),
@@ -77,6 +95,40 @@ def _read_text(path: Path) -> str | None:
         return None
 
 
+@functools.lru_cache(maxsize=4)
+def _trusted_parser_contract_is_valid(root: Path) -> bool:
+    contract_root = root / TRUSTED_PARSER_CONTRACT_PREFIX
+    manifest_path = contract_root / "contract-manifest.json"
+    provenance_path = root / TRUSTED_PARSER_CONTRACT_PROVENANCE
+    try:
+        provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+        manifest_bytes = manifest_path.read_bytes()
+        manifest = json.loads(manifest_bytes)
+    except (OSError, json.JSONDecodeError):
+        return False
+    if hashlib.sha256(manifest_bytes).hexdigest() != TRUSTED_PARSER_CONTRACT_MANIFEST_SHA256:
+        return False
+    if provenance.get("contract_manifest_sha256") != TRUSTED_PARSER_CONTRACT_MANIFEST_SHA256:
+        return False
+    if provenance.get("upstream_commit") != "2c02382802d093a174735e164a26d54f1f282ff5":
+        return False
+    declared_hashes = manifest.get("file_hashes", {})
+    actual_files = {
+        path.relative_to(contract_root).as_posix()
+        for path in contract_root.rglob("*")
+        if path.is_file()
+    }
+    if actual_files != set(declared_hashes) | {"contract-manifest.json"}:
+        return False
+    for relative_name, expected in declared_hashes.items():
+        path = contract_root / relative_name
+        if path.is_symlink() or not path.is_file():
+            return False
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            return False
+    return True
+
+
 def _validate_dataset_manifest(root: Path, data_path: Path, errors: list[str]) -> None:
     manifest_path = data_path.parent / "manifest.json"
     relative = data_path.relative_to(root)
@@ -116,7 +168,10 @@ def scan_repository(root: Path) -> list[str]:
         relative = path.relative_to(root)
         lower_name = path.name.lower()
 
-        if lower_name in FORBIDDEN_EXPORT_NAMES:
+        trusted_contract = relative.is_relative_to(TRUSTED_PARSER_CONTRACT_PREFIX) and _trusted_parser_contract_is_valid(root)
+        if lower_name in FORBIDDEN_EXPORT_NAMES and not (
+            relative in TRUSTED_PARSER_EXPORT_RECORDS and trusted_contract
+        ):
             errors.append(f"known private export filename: {relative}")
         if any(fragment in lower_name for fragment in FORBIDDEN_MAPPING_NAME_FRAGMENTS):
             errors.append(f"private mapping filename: {relative}")
@@ -133,7 +188,7 @@ def scan_repository(root: Path) -> list[str]:
                 errors.append(f"possible secret: {relative}")
             if any(pattern.search(text) for pattern in ABSOLUTE_PERSONAL_PATH_PATTERNS):
                 errors.append(f"absolute personal path: {relative}")
-            if PRIVATE_FIELD_PATTERN.search(text):
+            if PRIVATE_FIELD_PATTERN.search(text) and not trusted_contract:
                 errors.append(f"possible private Parser identifier: {relative}")
 
         if _is_public_dataset_file(relative) and path.name != "manifest.json":

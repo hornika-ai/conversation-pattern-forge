@@ -6,7 +6,9 @@
   "required": ["candidate_id", "pseudonymous_conversation_id", "score", "signals", "reasons", "evidence_refs", "candidate_hash"],
   "properties": {
     "candidate_id": {"type": "string"},
-    "pseudonymous_conversation_id": {"type": "string"},
+    "pseudonymous_conversation_id": {"type": "string", "description": "Legacy field retained for parser-shaped regression compatibility; V1.4 stores only the derived corpus ID here."},
+    "corpus_conversation_id": {"type": "string"},
+    "identity_kind": {"const": "corpus_identity_not_pseudonymous"},
     "score": {"type": "number", "minimum": 0},
     "signals": {"type": "object"},
     "reasons": {"type": "array", "items": {"type": "string"}},

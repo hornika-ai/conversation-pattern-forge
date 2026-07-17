@@ -42,6 +42,26 @@ episode, occurrence, pattern, workflow, skill, provider result, or promotion
 artifact. The fixture implements the documented public Parser-shaped contract;
 it does not claim exact Parser V5 compatibility or real anonymization.
 
+The same bounded runner also consumes the pinned public Parsing contract
+`openai-obsidian-pack-v1.4` through a dedicated reader and normalization layer.
+The checked-in upstream synthetic example is sufficient for a contract smoke
+test:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.public_vertical_slice \
+  --lane public-fixture \
+  --format openai-obsidian-pack-v1.4 \
+  --input contracts/upstream/parser/openai-obsidian-pack-v1.4/synthetic-example/pack \
+  --question "Find the synthetic alpha request" \
+  --output /private/tmp/cpf-parser-v14-alpha
+```
+
+This path validates the complete `90_Evidence` file set but reads records only
+from the pack manifest, conversations, messages, and asset links. It never opens
+`20_Files`. Source IDs remain reader-internal; artifacts use deterministic CPF
+corpus IDs, which are explicitly **not** privacy pseudonyms. The older
+`parser-shaped-public/1.0.0` path remains a separate regression fixture.
+
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
@@ -71,9 +91,10 @@ No live or captured-replay provider is implemented or called by this milestone.
 ## Private Validation Lane
 
 **PRIVATE TEST NOT READY.** The current command intentionally rejects every lane
-other than `public-fixture` before opening the input. The exact Parser V5 record
-contract, private adapter execution, external pseudonym mapping, human approval,
-and parameterized Core path through a pattern are not yet implemented together.
+other than `public-fixture` before opening the input. The public consumer is now
+aligned to the pinned `openai-obsidian-pack-v1.4` contract, but private adapter
+execution, external pseudonym mapping, human approval, and a parameterized Core
+path through a pattern are not yet implemented together.
 No private pack should be supplied or inspected at this stage. Private opt-in
 tests remain excluded from public CI and must not run in the public `/feedback`
 session.

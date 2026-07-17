@@ -27,6 +27,8 @@ class ConversationCandidate:
     evidence_refs: tuple[str, ...]
     context_status: str
     candidate_hash: str
+    corpus_conversation_id: str | None = None
+    identity_kind: str | None = None
 
     def to_dict(self, *, include_hash: bool = True) -> dict[str, Any]:
         value = {
@@ -38,6 +40,9 @@ class ConversationCandidate:
             "evidence_refs": list(self.evidence_refs),
             "context_status": self.context_status,
         }
+        if self.corpus_conversation_id is not None:
+            value["corpus_conversation_id"] = self.corpus_conversation_id
+            value["identity_kind"] = self.identity_kind
         if include_hash:
             value["candidate_hash"] = self.candidate_hash
         return value
@@ -105,7 +110,7 @@ def derive_question_driven_candidate(
     workflow_score = score_signals(signals, weights)
     question_score = score_question_relevance(conversation, question_terms)
     score = round(workflow_score.score + question_score.score, 6)
-    reasons = tuple(sorted(workflow_score.reasons + (question_score.reason,)))
+    reasons_list = list(workflow_score.reasons + (question_score.reason,))
     refs = tuple(
         sorted(
             set(
@@ -120,6 +125,11 @@ def derive_question_driven_candidate(
             )
         )
     )
+    if not refs and conversation.messages:
+        fallback = conversation.messages[0].evidence_ref
+        refs = (fallback,)
+        reasons_list.append(f"scan_scope_evidence|evidence={fallback}|score=0.000")
+    reasons = tuple(sorted(reasons_list))
     identity_seed = {
         "conversation": conversation.to_dict(),
         "scan_spec_hash": scan_spec_hash,
@@ -128,6 +138,7 @@ def derive_question_driven_candidate(
         "question_scorer": QUESTION_SCORER_VERSION,
     }
     candidate_id = f"candidate-{canonical_hash(identity_seed).removeprefix('sha256:')[:16]}"
+    explicit_corpus_identity = conversation.source_identity is not None
     base = {
         "candidate_id": candidate_id,
         "pseudonymous_conversation_id": conversation.conversation_id,
@@ -145,6 +156,13 @@ def derive_question_driven_candidate(
         "workflow_score": workflow_score.score,
         "question_score": question_score.score,
     }
+    if explicit_corpus_identity:
+        base.update(
+            {
+                "corpus_conversation_id": conversation.conversation_id,
+                "identity_kind": "corpus_identity_not_pseudonymous",
+            }
+        )
     return ConversationCandidate(
         candidate_id=candidate_id,
         pseudonymous_conversation_id=conversation.conversation_id,
@@ -154,6 +172,12 @@ def derive_question_driven_candidate(
         evidence_refs=refs,
         context_status=base["context_status"],
         candidate_hash=canonical_hash(base),
+        corpus_conversation_id=(
+            conversation.conversation_id if explicit_corpus_identity else None
+        ),
+        identity_kind=(
+            "corpus_identity_not_pseudonymous" if explicit_corpus_identity else None
+        ),
     )
 
 

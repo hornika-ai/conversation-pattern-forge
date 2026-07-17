@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -78,6 +79,22 @@ def test_scanner_rejects_known_export_filename(tmp_path):
     forbidden_name = "conversations" + ".jsonl"
     (tmp_path / forbidden_name).write_text("{}\n", encoding="utf-8")
     assert any("known private export filename" in error for error in SCANNER.scan_repository(tmp_path))
+
+
+def test_scanner_trusts_only_the_exact_pinned_contract_file_set(tmp_path):
+    relative = Path("contracts/upstream/parser/openai-obsidian-pack-v1.4")
+    destination = tmp_path / relative
+    shutil.copytree(ROOT / relative, destination)
+    shutil.copy2(
+        ROOT / "contracts/upstream/parser/openai-obsidian-pack-v1.4.provenance.json",
+        tmp_path / "contracts/upstream/parser/openai-obsidian-pack-v1.4.provenance.json",
+    )
+    field_name = "source" + "_archive_path"
+    (destination / "unexpected.json").write_text(
+        json.dumps({field_name: "synthetic-but-not-declared"}), encoding="utf-8"
+    )
+    errors = SCANNER.scan_repository(tmp_path)
+    assert any("possible private Parser identifier" in error for error in errors)
 
 
 def test_gitignore_contains_deny_by_default_boundaries():

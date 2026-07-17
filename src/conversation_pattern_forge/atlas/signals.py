@@ -94,6 +94,10 @@ def extract_signals(
             if any(words & terms for terms in WORK_GESTURE_TERMS.values()):
                 assistant_refs.append(evidence_ref)
             continue
+        if message.role != "user":
+            # Parser V1.4 roles are intentionally open. Only the exact source
+            # role ``user`` is evidence of human intent.
+            continue
         if words & INTENT_VERBS:
             intent_refs.append(evidence_ref)
         if words & EXPECTED_RESULT_MARKERS:

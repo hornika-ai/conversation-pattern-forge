@@ -1,0 +1,8 @@
+{
+  "contract_bundle_version": "1.0.0",
+  "contract_manifest_sha256": "0a34477cb5378fe606a412966c6eae9f65ddf59053f191387e01eb9735ec78e2",
+  "imported_for": "public consumer normalization tests",
+  "pack_schema": "openai-obsidian-pack-v1.4",
+  "upstream_commit": "2c02382802d093a174735e164a26d54f1f282ff5",
+  "upstream_project": "Parsing"
+}

@@ -1,0 +1,33 @@
+# Readable pack invariants
+
+This contract covers `parse --emit-json` with `readable` or `readable_compact`. The recommended consumer surface is `90_Evidence/`; Markdown and copied payloads are projections controlled by manifest flags.
+
+## Identity and relations
+
+- `conversations.jsonl.conversation_id` is the canonical conversation identity and must be unique.
+- `messages.jsonl` contains every recovered mapping message, including non-linear branches. `message_id` can be null; when present it must be unique in a valid pack. `node_id` is the fallback identity.
+- Every message, asset, source, tool event, textdoc and context row must reference an emitted `conversation_id`. Rows carrying `message_id` must reference a known non-null message ID.
+- `ConversationRecord.message_count` is `len(all_messages)` and must equal the number of `messages.jsonl` rows for that conversation. `file_reference_count` equals the count of `asset_links.jsonl` rows for the conversation.
+
+## Ordering and branches
+
+- Conversations are sorted by `(create_time or "", conversation_id)` before filtering.
+- Mapping nodes are parsed in sorted node-ID order. The readable transcript can follow `current_node`; JSONL message evidence remains all parsed mapping messages.
+- If the main branch cannot be reconstructed, the parser keeps sorted messages and records a parse warning. It does not invent a branch.
+
+## Timestamps, statuses and unknown values
+
+- Numeric source timestamps are normalized by `utils.as_iso`; absent or unparseable values become null. Equality between conversation and message timestamps is allowed.
+- The parser preserves a string role or content type rather than whitelisting it. An unfamiliar role/content type is valid evidence, not a rejected record.
+- `raw_metadata`, `raw_reference`, non-text content and citation payloads intentionally admit arbitrary JSON: they preserve source evidence. Record-envelope fields are closed in the exported JSON Schemas so a new emitted field is a contract change.
+
+## Files, hashes and validation
+
+- Base readable evidence files are emitted by `emit_readable_outputs`; empty JSONL files are valid and still emitted.
+- Files under `20_Files/`, views and Markdown are conditional on manifest flags. `forensic` is a historical layout variant and is excluded from this contract.
+- Payload hashes in a real pack are SHA-256 of copied bytes where the relevant writer emits `content_sha256`; ordinary inventory hashes are opt-in. Contract `file_hashes` are SHA-256 of every bundle file other than `contract-manifest.json` (a self-hash would be impossible).
+- `validate_pack` rejects missing base evidence, unknown conversation/message links, invalid asset/textdoc statuses, count mismatches, and missing copied payloads. It is intentionally fail-soft for malformed raw source records: such records can remain represented as warnings or empty evidence.
+
+## Compatibility
+
+A consumer must reject an unrecognized `pack_manifest.schema_version`, validate the envelope schemas in this bundle, then apply the inter-file rules above. It should treat unknown fields as incompatible with this contract, even though the current pack validator only explicitly rejects some obsolete fields.

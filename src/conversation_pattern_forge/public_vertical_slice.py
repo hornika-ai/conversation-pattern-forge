@@ -1,4 +1,4 @@
-"""Question-driven public discovery slice over a Parser-shaped synthetic pack."""
+"""Question-driven public discovery over supported synthetic Parser pack formats."""
 
 from __future__ import annotations
 
@@ -9,8 +9,18 @@ from pathlib import Path
 from typing import Any
 
 from conversation_pattern_forge.adapters.parser_pack_v5 import (
-    ADAPTER_VERSION,
+    ADAPTER_VERSION as PARSER_SHAPED_ADAPTER_VERSION,
     adapt_public_parser_shaped_pack,
+)
+from conversation_pattern_forge.adapters.parser_pack_v14 import (
+    ADAPTER_VERSION as PARSER_V14_ADAPTER_VERSION,
+    CONTRACT_MANIFEST_SHA256,
+    PACK_SCHEMA as PARSER_V14_FORMAT,
+    read_parser_pack_v14,
+)
+from conversation_pattern_forge.adapters.parser_pack_v14_normalizer import (
+    NORMALIZER_VERSION as PARSER_V14_NORMALIZER_VERSION,
+    ParserPackV14Normalizer,
 )
 from conversation_pattern_forge.atlas.candidates import (
     ConversationCandidate,
@@ -41,6 +51,8 @@ from conversation_pattern_forge.serialization import canonical_hash, canonical_j
 SLICE_VERSION = "question-driven-parser-public-slice/1.0.0"
 CREATED_AT = "2026-07-17T00:00:00Z"
 PUBLIC_LANE = "public-fixture"
+PARSER_SHAPED_FORMAT = "parser-shaped-public/1.0.0"
+SUPPORTED_PUBLIC_FORMATS = (PARSER_SHAPED_FORMAT, PARSER_V14_FORMAT)
 TIE_BREAKER = "score_descending_then_conversation_id_ascending"
 
 
@@ -70,7 +82,10 @@ class PublicVerticalSliceResult:
             "candidate_ranking": [
                 {
                     "candidate_id": item.candidate_id,
-                    "conversation_id": item.pseudonymous_conversation_id,
+                    "conversation_id": (
+                        item.corpus_conversation_id
+                        or item.pseudonymous_conversation_id
+                    ),
                     "score": item.score,
                     "candidate_hash": item.candidate_hash,
                 }
@@ -168,13 +183,24 @@ def execute_public_vertical_slice(
     *,
     repository_root: Path,
     lane: str = PUBLIC_LANE,
+    pack_format: str = PARSER_SHAPED_FORMAT,
 ) -> PublicVerticalSliceResult:
     """Execute in memory. The lane guard runs before any input access."""
     _require_public_lane(lane)
     if not safe_demo_mode_enabled():
         raise RuntimeError("safe_demo_mode must remain enabled for the Public Build Lane")
     root = repository_root.resolve()
-    pack = adapt_public_parser_shaped_pack(input_directory)
+    if pack_format == PARSER_SHAPED_FORMAT:
+        pack = adapt_public_parser_shaped_pack(input_directory)
+        adapter_version = PARSER_SHAPED_ADAPTER_VERSION
+        normalizer_version: str | None = None
+    elif pack_format == PARSER_V14_FORMAT:
+        raw_pack = read_parser_pack_v14(input_directory)
+        pack = ParserPackV14Normalizer().normalize(raw_pack, source_class="synthetic")
+        adapter_version = PARSER_V14_ADAPTER_VERSION
+        normalizer_version = PARSER_V14_NORMALIZER_VERSION
+    else:
+        raise ValueError(f"unsupported public pack format: {pack_format}")
     taxonomy = _load_json(root / "configs/atlas_taxonomy.v1.json")
     weights_config = _load_json(root / "configs/scan_weights.v1.json")
     request, spec = compile_request_and_spec(
@@ -211,7 +237,7 @@ def execute_public_vertical_slice(
         scan_run_id=f"scan-run-{result_hash.removeprefix('sha256:')[:16]}",
         scan_spec_id=spec.scan_spec_id,
         pack_id=pack.pack_id,
-        adapter_version=ADAPTER_VERSION,
+        adapter_version=adapter_version,
         index_version=lexical_index.index_version,
         counts={
             "conversations": len(pack.conversations),
@@ -226,7 +252,7 @@ def execute_public_vertical_slice(
         versions={
             "slice": SLICE_VERSION,
             "corpus_model": CORPUS_MODEL_VERSION,
-            "adapter": ADAPTER_VERSION,
+            "adapter": adapter_version,
             "scan_spec": spec.version,
             "taxonomy": taxonomy["version"],
             "weights": weights_config["version"],
@@ -236,6 +262,14 @@ def execute_public_vertical_slice(
             "candidate_scorer": SCORER_VERSION,
             "cluster_policy": GENERIC_CLUSTER_POLICY_VERSION,
             "index": lexical_index.index_version,
+            **(
+                {
+                    "normalizer": normalizer_version,
+                    "upstream_contract_manifest": CONTRACT_MANIFEST_SHA256,
+                }
+                if normalizer_version is not None
+                else {}
+            ),
         },
         hashes={
             "source_pack": pack.source_hash,
@@ -308,6 +342,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lane", required=True)
     parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument(
+        "--format",
+        choices=SUPPORTED_PUBLIC_FORMATS,
+        default=PARSER_SHAPED_FORMAT,
+    )
     parser.add_argument("--question", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -320,6 +359,7 @@ def main() -> int:
             args.question,
             repository_root=repository_root,
             lane=args.lane,
+            pack_format=args.format,
         )
         files = write_public_outputs(result, output, repository_root=repository_root)
     except (RuntimeError, ValueError) as error:

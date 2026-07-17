@@ -67,3 +67,37 @@ Future entries must record user decisions, Codex contributions, real functionali
 - Added a `public-fixture` command that requires an external, non-symlink output directory. Private lanes fail before input access; no approval, FrozenEvidenceSlice, Core, pattern, workflow, skill, provider, UI, or promotion artifact is emitted.
 - Verified 89 public tests and the anti-leak scanner after implementation. No private pack, personal content, identity map, secret, provider, API, network call, external-system write, WorkflowCandidate branch, stage, commit, push, or publication was used.
 - Readiness remains **PRIVATE TEST NOT READY** pending exact V5 contract alignment, private pseudonym handling, deny-by-default approval, and parameterized Core execution through a pattern.
+
+## 2026-07-17 — Parser pack V1.4 public normalization slice
+
+- Imported a byte-identical, self-contained snapshot of the public Parsing
+  contract `openai-obsidian-pack-v1.4` from upstream commit
+  `2c02382802d093a174735e164a26d54f1f282ff5`. The original contract-manifest
+  SHA-256 is
+  `0a34477cb5378fe606a412966c6eae9f65ddf59053f191387e01eb9735ec78e2`;
+  every declared bundle hash is verified offline.
+- Implemented a separate read-only, fail-closed V1.4 reader. It validates the
+  complete `90_Evidence` layout, closed record envelopes, open evidence zones,
+  duplicate/orphan identities, branch relations, conversation/message/asset
+  counts, symlinks, and concurrent mutation. It does not open `20_Files`.
+- Implemented `ParserPackV14Normalizer` with deterministic corpus IDs, canonical
+  conversation/message ordering, all branch messages, nullable `message_id`
+  fallback to `node_id`, open/null roles and content types, empty text, opaque
+  non-text/metadata evidence, and structured asset observations.
+- Made the identity boundary explicit: source identities are internal, corpus
+  IDs are not described as pseudonyms, evidence refs resolve normalized messages,
+  and real pseudonymization remains unimplemented.
+- Extended the public question-driven runner with explicit format
+  `openai-obsidian-pack-v1.4`. It emits only the existing eight Atlas artifacts,
+  with every drill-down at `inspection_required` and no automatically inspected
+  or selected candidate.
+- Verified 109 public tests, including deterministic question-sensitive ranking,
+  record/order/mutation failures, branches, open fields, evidence resolution,
+  source-identity suppression, and the legacy Parser-shaped regression suite.
+  The anti-leak scanner inspected 263 repository files successfully and
+  `git diff --check` passed.
+- No private pack, personal export/content, private path, provider, API, secret,
+  live dependency, Parsing worktree file, or asset payload was read. No stage,
+  commit, push, external-system write, approval, Core, pattern, workflow, skill,
+  provider result, or UI artifact was created. **PRIVATE RETRIEVAL VALIDATION has
+  not been executed.**

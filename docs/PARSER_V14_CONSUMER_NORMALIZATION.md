@@ -1,0 +1,76 @@
+# Parser V1.4 consumer normalization
+
+## Contract pin and decision
+
+CPF consumes the public contract bundle `openai-obsidian-pack-v1.4`, version
+`1.0.0`, generated from Parsing commit
+`2c02382802d093a174735e164a26d54f1f282ff5`. Its pinned
+`contract-manifest.json` SHA-256 is
+`0a34477cb5378fe606a412966c6eae9f65ddf59053f191387e01eb9735ec78e2`.
+The consumer review decision was **B. NORMALIZATION LAYER REQUIRED**.
+
+The complete public bundle is snapshotted under
+`contracts/upstream/parser/openai-obsidian-pack-v1.4/`; its adjacent provenance
+record contains no local checkout path. Tests verify the manifest and every
+declared bundle hash without reading an upstream repository.
+
+## Reader boundary
+
+The reader accepts a plain pack root containing `90_Evidence/`. It applies
+`pack-layout.json`, validates the V1.4 pack manifest and the closed conversation,
+message, and asset-link envelopes, then applies the published inter-file
+invariants. Missing or extra evidence files, unknown envelope fields, duplicate
+IDs, orphan relations, invalid branch references, inconsistent counts, symlinks,
+schema drift, invalid JSON/JSONL, or concurrent mutation fail closed.
+
+Every required evidence file is hashed before and after the operation. Only four
+record surfaces are parsed:
+
+- `90_Evidence/pack_manifest.json`;
+- `90_Evidence/conversations.jsonl`;
+- `90_Evidence/messages.jsonl`;
+- `90_Evidence/asset_links.jsonl`.
+
+The reader never opens copied payloads under `20_Files/` and never writes into
+the pack.
+
+## Exact projection
+
+| Parsing V1.4 surface | CPF surface | Rule |
+|---|---|---|
+| `conversation_id` | internal `SourceIdentity`; derived corpus conversation ID | Source ID is retained internally, never claimed as pseudonymous. |
+| `created_at`, `updated_at` | nullable conversation timestamps | Canonical order is `(created_at or "", source conversation_id)`. |
+| `message_count` | `declared_message_count` | Must equal all JSONL messages, branches included. |
+| `node_id` | internal source node plus message-identity fallback | Mandatory and unique per conversation. |
+| nullable `message_id` | internal source message identity | Corpus message ID uses `message_id`, else `node_id`. |
+| `parent_id`, `child_ids` | normalized corpus message relations | All branches are retained; no main branch is invented. |
+| open/null `author_role` | open/null corpus role | Only exact `user` can create human intent. |
+| open/null `content_type` | open/null corpus content type | No vocabulary whitelist is imposed. |
+| `text` | corpus message content | Empty is valid; only non-empty text yields index tokens. |
+| `non_text_parts`, `raw_metadata` | opaque in-memory evidence | Preserved, never tokenized or logged; aggregate serialization exposes only a hash. |
+| asset-link relation/status/provenance | `CorpusAssetObservation` | Structured relation is retained without reading or indexing payloads. |
+
+## Identity and privacy status
+
+The public fixture's Parser IDs are synthetic, but the contract itself provides
+no pseudonymization. CPF therefore distinguishes source identity, deterministic
+corpus identity, and resolvable evidence references. Candidate artifacts retain
+the historical `pseudonymous_conversation_id` field only for schema compatibility;
+on this route it contains the derived corpus ID and is paired with
+`identity_kind: corpus_identity_not_pseudonymous`. No source ID is placed there.
+
+`PseudonymousIdentity` remains explicitly `not_implemented`. There is no private
+mapping, private command, private output, approval, or implied authorization in
+this milestone.
+
+## Public route and stopping point
+
+The public runner accepts `--format openai-obsidian-pack-v1.4`, compiles the
+question into `ScanSpec`, builds the lexical Atlas, ranks candidates, clusters
+them exploratorily, resolves normalized message evidence, and initializes
+drill-down at `inspection_required`. It emits exactly eight public artifacts and
+stops before approval or Pattern Forge Core.
+
+The older `parser-shaped-public/1.0.0` adapter remains a regression-only public
+contract and is not presented as Parser V1.4. No private pack has been tested and
+**PRIVATE RETRIEVAL VALIDATION remains non-executed**.
