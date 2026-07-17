@@ -60,8 +60,8 @@ def test_v14_slice_is_deterministic_and_questions_change_exact_ranking(
     ]
     assert first.scan_run.input_hash == beta.scan_run.input_hash
     assert first.scan_run.result_hash != beta.scan_run.result_hash
-    assert first.scan_run.versions["normalizer"] == "parser-pack-v14-normalizer/1.0.0"
-    assert first.scan_run.adapter_version == "parser-pack-v14-reader/1.0.0"
+    assert first.scan_run.versions["normalizer"] == "parser-pack-v14-normalizer/1.1.0"
+    assert first.scan_run.adapter_version == "parser-pack-v14-reader/1.1.0"
 
 
 def test_all_v14_evidence_refs_resolve_branches_without_marking_inspection(

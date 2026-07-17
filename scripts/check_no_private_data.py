@@ -43,7 +43,7 @@ TRUSTED_PARSER_CONTRACT_PROVENANCE = Path(
     "contracts/upstream/parser/openai-obsidian-pack-v1.4.provenance.json"
 )
 TRUSTED_PARSER_CONTRACT_MANIFEST_SHA256 = (
-    "ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab"
+    "940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c"
 )
 TRUSTED_PARSER_EXPORT_RECORDS = frozenset(
     {
@@ -110,7 +110,7 @@ def _trusted_parser_contract_is_valid(root: Path) -> bool:
         return False
     if provenance.get("contract_manifest_sha256") != TRUSTED_PARSER_CONTRACT_MANIFEST_SHA256:
         return False
-    if provenance.get("upstream_commit") != "68643fa74a0e824658db66170441ee5be6f3e24f":
+    if provenance.get("upstream_commit") != "427e172a98d97bbb6670e31f0f36c6db123d0ba0":
         return False
     declared_hashes = manifest.get("file_hashes", {})
     actual_files = {

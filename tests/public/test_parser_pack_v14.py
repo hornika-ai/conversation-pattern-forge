@@ -33,6 +33,18 @@ def _expect_failure(pack: Path, pattern: str) -> None:
         read_parser_pack_v14(pack)
 
 
+def _conversation_row(records: list[dict], conversation_id: str) -> dict:
+    return next(record for record in records if record["conversation_id"] == conversation_id)
+
+
+def _message_row(records: list[dict], conversation_id: str, node_id: str) -> dict:
+    return next(
+        record
+        for record in records
+        if record["conversation_id"] == conversation_id and record["node_id"] == node_id
+    )
+
+
 def test_official_synthetic_example_validates_read_only_and_normalizes(root_dir: Path):
     pack = root_dir / SNAPSHOT_RELATIVE
     before = {path.relative_to(pack): path.read_bytes() for path in pack.rglob("*") if path.is_file()}
@@ -157,6 +169,120 @@ def test_duplicates_orphans_counts_and_branch_links_are_rejected(root_dir: Path,
 
     for pack, pattern in cases:
         _expect_failure(pack, pattern)
+
+
+def test_message_identity_is_scoped_by_conversation_and_assets_resolve_scoped_pairs(
+    root_dir: Path, tmp_path: Path
+):
+    pack = _copy(root_dir, tmp_path / "scoped-identity")
+    evidence = pack / "90_Evidence"
+    messages = read_jsonl(evidence / "messages.jsonl")
+    alpha_user = _message_row(
+        messages, "contract-conversation-alpha", "alpha-node-user"
+    )
+    beta_user = _message_row(messages, "contract-conversation-beta", "beta-node-user")
+    beta_assistant = _message_row(
+        messages, "contract-conversation-beta", "beta-node-assistant"
+    )
+
+    beta_user["message_id"] = alpha_user["message_id"]
+    beta_user["node_id"] = alpha_user["node_id"]
+    beta_assistant["parent_id"] = alpha_user["node_id"]
+    write_jsonl(evidence / "messages.jsonl", messages)
+
+    assets = read_jsonl(evidence / "asset_links.jsonl")
+    beta_asset = dict(assets[0])
+    beta_asset["asset_ref_id"] = "contract-beta-shared-message-asset"
+    beta_asset["conversation_id"] = "contract-conversation-beta"
+    beta_asset["message_id"] = alpha_user["message_id"]
+    assets.append(beta_asset)
+    write_jsonl(evidence / "asset_links.jsonl", assets)
+
+    conversations = read_jsonl(evidence / "conversations.jsonl")
+    _conversation_row(conversations, "contract-conversation-beta")["file_reference_count"] = 1
+    write_jsonl(evidence / "conversations.jsonl", conversations)
+
+    corpus = ParserPackV14Normalizer().normalize(
+        read_parser_pack_v14(pack), source_class="public-contract-test"
+    )
+    alpha = next(
+        conversation
+        for conversation in corpus.conversations
+        if conversation.source_identity.conversation_id == "contract-conversation-alpha"
+    )
+    beta = next(
+        conversation
+        for conversation in corpus.conversations
+        if conversation.source_identity.conversation_id == "contract-conversation-beta"
+    )
+    alpha_user_message = next(
+        message for message in alpha.messages if message.source_identity.node_id == "alpha-node-user"
+    )
+    beta_user_message = next(
+        message for message in beta.messages if message.source_identity.node_id == "alpha-node-user"
+    )
+    assert alpha_user_message.message_id != beta_user_message.message_id
+    assert beta.asset_observations[0].message_id == beta_user_message.message_id
+
+
+def test_duplicate_scoped_message_or_node_identity_is_rejected(root_dir: Path, tmp_path: Path):
+    duplicate_message = _copy(root_dir, tmp_path / "duplicate-message")
+    messages_path = duplicate_message / "90_Evidence/messages.jsonl"
+    messages = read_jsonl(messages_path)
+    messages[1]["message_id"] = messages[0]["message_id"]
+    write_jsonl(messages_path, messages)
+    _expect_failure(duplicate_message, "duplicate_id")
+
+    duplicate_node = _copy(root_dir, tmp_path / "duplicate-node")
+    messages_path = duplicate_node / "90_Evidence/messages.jsonl"
+    messages = read_jsonl(messages_path)
+    messages[0]["message_id"] = None
+    messages[1]["message_id"] = None
+    messages[1]["node_id"] = messages[0]["node_id"]
+    write_jsonl(messages_path, messages)
+    _expect_failure(duplicate_node, "duplicate_id")
+
+
+def test_distinct_scoped_node_fallbacks_are_valid_when_message_ids_are_null(
+    root_dir: Path, tmp_path: Path
+):
+    pack = _copy(root_dir, tmp_path / "null-fallbacks")
+    evidence = pack / "90_Evidence"
+    messages = read_jsonl(evidence / "messages.jsonl")
+    for message in messages:
+        if message["conversation_id"] == "contract-conversation-alpha":
+            message["message_id"] = None
+    write_jsonl(evidence / "messages.jsonl", messages)
+
+    assets = read_jsonl(evidence / "asset_links.jsonl")
+    assets[0]["message_id"] = None
+    write_jsonl(evidence / "asset_links.jsonl", assets)
+
+    raw = read_parser_pack_v14(pack)
+    alpha_fallbacks = [
+        message
+        for message in raw.messages
+        if message.conversation_id == "contract-conversation-alpha" and message.message_id is None
+    ]
+    assert len(alpha_fallbacks) == 2
+    assert len({message.node_id for message in alpha_fallbacks}) == 2
+
+
+def test_dependent_rows_reject_message_ids_found_only_in_another_conversation(
+    root_dir: Path, tmp_path: Path
+):
+    pack = _copy(root_dir, tmp_path / "wrong-scoped-asset")
+    evidence = pack / "90_Evidence"
+    assets = read_jsonl(evidence / "asset_links.jsonl")
+    assets[0]["conversation_id"] = "contract-conversation-beta"
+    write_jsonl(evidence / "asset_links.jsonl", assets)
+
+    conversations = read_jsonl(evidence / "conversations.jsonl")
+    _conversation_row(conversations, "contract-conversation-alpha")["file_reference_count"] = 0
+    _conversation_row(conversations, "contract-conversation-beta")["file_reference_count"] = 1
+    write_jsonl(evidence / "conversations.jsonl", conversations)
+
+    _expect_failure(pack, "orphan_asset")
 
 
 def test_open_zones_nullable_ids_roles_content_types_and_branches_are_preserved(

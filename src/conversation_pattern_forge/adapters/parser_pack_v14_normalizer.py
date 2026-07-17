@@ -18,7 +18,7 @@ from conversation_pattern_forge.corpus.models import (
 from conversation_pattern_forge.serialization import canonical_hash
 
 
-NORMALIZER_VERSION = "parser-pack-v14-normalizer/1.0.0"
+NORMALIZER_VERSION = "parser-pack-v14-normalizer/1.1.0"
 
 
 def _derived_id(prefix: str, value: object) -> str:
@@ -55,7 +55,9 @@ class ParserPackV14Normalizer:
             for item in raw.messages
         }
         source_message_lookup = {
-            item.message_id: message_id_map[(item.conversation_id, item.node_id)]
+            (item.conversation_id, item.message_id): message_id_map[
+                (item.conversation_id, item.node_id)
+            ]
             for item in raw.messages
             if item.message_id is not None
         }
@@ -110,7 +112,9 @@ class ParserPackV14Normalizer:
         for item in sorted(raw.asset_links, key=lambda asset: asset.asset_ref_id):
             corpus_conversation_id = conversation_id_map[item.conversation_id]
             corpus_message_id = (
-                source_message_lookup[item.message_id] if item.message_id is not None else None
+                source_message_lookup[(item.conversation_id, item.message_id)]
+                if item.message_id is not None
+                else None
             )
             source_reference = {
                 "asset_ref_id": item.asset_ref_id,

@@ -5,8 +5,9 @@ This contract covers `parse --emit-json` with `readable` or `readable_compact`. 
 ## Identity and relations
 
 - `conversations.jsonl.conversation_id` is the canonical conversation identity and must be unique.
-- `messages.jsonl` contains every recovered mapping message, including non-linear branches. `message_id` can be null; when present it must be unique in a valid pack. `node_id` is the fallback identity.
-- Every message, asset, source, tool event, textdoc and context row must reference an emitted `conversation_id`. Rows carrying `message_id` must reference a known non-null message ID.
+- `messages.jsonl` contains every recovered mapping message, including non-linear branches. A non-null `message_id` is identified by `(conversation_id, message_id)` and must be unique within that conversation. `message_id` values may repeat across conversations.
+- Every message node is identified by `(conversation_id, node_id)`, which must be unique within that conversation. `node_id` values may repeat across conversations and provide the fallback identity when `message_id` is null.
+- Every message, asset, source, tool event, textdoc and context row must reference an emitted `conversation_id`. Rows carrying `message_id` must reference a known `(conversation_id, message_id)` pair.
 - `ConversationRecord.message_count` is `len(all_messages)` and must equal the number of `messages.jsonl` rows for that conversation. `file_reference_count` equals the count of `asset_links.jsonl` rows for the conversation.
 
 ## Ordering and branches

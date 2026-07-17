@@ -23,10 +23,10 @@ from conversation_pattern_forge.serialization import canonical_hash
 PACK_SCHEMA = "openai-obsidian-pack-v1.4"
 CONTRACT_BUNDLE_VERSION = "1.0.1"
 CONTRACT_MANIFEST_SHA256 = (
-    "ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab"
+    "940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c"
 )
-UPSTREAM_COMMIT = "68643fa74a0e824658db66170441ee5be6f3e24f"
-ADAPTER_VERSION = "parser-pack-v14-reader/1.0.0"
+UPSTREAM_COMMIT = "427e172a98d97bbb6670e31f0f36c6db123d0ba0"
+ADAPTER_VERSION = "parser-pack-v14-reader/1.1.0"
 
 
 class ParserPackV14Error(ValueError):
@@ -337,11 +337,15 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
     if len(conversation_ids) != len(set(conversation_ids)):
         raise _fail("duplicate_id", "conversation_id must be unique")
     known_conversations = set(conversation_ids)
-    message_ids = [item.message_id for item in messages if item.message_id is not None]
-    if any(not item for item in message_ids):
+    message_keys = [
+        (item.conversation_id, item.message_id)
+        for item in messages
+        if item.message_id is not None
+    ]
+    if any(not message_id for _, message_id in message_keys):
         raise _fail("invalid_id", "non-null message_id must be non-empty")
-    if len(message_ids) != len(set(message_ids)):
-        raise _fail("duplicate_id", "non-null message_id must be unique")
+    if len(message_keys) != len(set(message_keys)):
+        raise _fail("duplicate_id", "non-null message_id must be unique within a conversation")
     node_keys = [(item.conversation_id, item.node_id) for item in messages]
     if any(not item.node_id for item in messages):
         raise _fail("invalid_id", "node_id must be non-empty")
@@ -356,9 +360,13 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
         raise _fail("orphan_message", "message references an unknown conversation")
     if any(item.conversation_id not in known_conversations for item in assets):
         raise _fail("orphan_asset", "asset references an unknown conversation")
-    known_message_ids = set(message_ids)
-    if any(item.message_id is not None and item.message_id not in known_message_ids for item in assets):
-        raise _fail("orphan_asset", "asset references an unknown non-null message_id")
+    known_message_keys = set(message_keys)
+    if any(
+        item.message_id is not None
+        and (item.conversation_id, item.message_id) not in known_message_keys
+        for item in assets
+    ):
+        raise _fail("orphan_asset", "asset references an unknown conversation-scoped message identity")
 
     node_ids_by_conversation: dict[str, set[str]] = {
         conversation_id: set() for conversation_id in known_conversations

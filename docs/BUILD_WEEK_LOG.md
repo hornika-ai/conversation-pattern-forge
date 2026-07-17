@@ -176,3 +176,20 @@ Future entries must record user decisions, Codex contributions, real functionali
 - Revalidated 131 public tests and 17 targeted reader/snapshot/provenance tests;
   the anti-leak scanner inspected 270 files, all 73 declared hashes remained
   valid across the 74-file snapshot, and `git diff --check` passed.
+
+## 2026-07-17 — Parser V1.4 conversation-scoped message identity
+
+- Re-pinned the public Parser contract authority to
+  `427e172a98d97bbb6670e31f0f36c6db123d0ba0` and imported its updated public
+  invariant plus manifest hash. The source contract now identifies non-null
+  messages by `(conversation_id, message_id)` and nullable messages by the
+  `(conversation_id, node_id)` fallback.
+- Updated the CPF V1.4 reader and normalizer to allow message and node ID reuse
+  across conversations while rejecting duplicates of either scoped identity.
+  Asset links now resolve by their conversation/message pair, so a matching ID
+  in a different conversation cannot satisfy a relation.
+- Added synthetic-only reader coverage for accepted cross-conversation reuse,
+  scoped duplicate rejection, null-message fallback identities, valid scoped
+  dependent relations, and invalid cross-conversation dependent references.
+- No private pack, private path, personal content, provider, API, network call,
+  external write, or private validation scan was accessed or run.

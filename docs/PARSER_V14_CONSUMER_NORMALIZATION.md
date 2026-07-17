@@ -4,10 +4,10 @@
 
 CPF consumes the public contract bundle `openai-obsidian-pack-v1.4`, version
 `1.0.1`, generated from Parsing commit
-`68643fa74a0e824658db66170441ee5be6f3e24f`, whose producer reproducibility was
-verified from a clean checkout. Its pinned
+`427e172a98d97bbb6670e31f0f36c6db123d0ba0`, which defines the
+conversation-scoped message-identity contract. Its pinned
 `contract-manifest.json` SHA-256 is
-`ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab`.
+`940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c`.
 The consumer review decision was **B. NORMALIZATION LAYER REQUIRED**.
 
 The complete public bundle is snapshotted under
@@ -22,7 +22,11 @@ The reader accepts a plain pack root containing `90_Evidence/`. It applies
 message, and asset-link envelopes, then applies the published inter-file
 invariants. Missing or extra evidence files, unknown envelope fields, duplicate
 IDs, orphan relations, invalid branch references, inconsistent counts, symlinks,
-schema drift, invalid JSON/JSONL, or concurrent mutation fail closed.
+schema drift, invalid JSON/JSONL, or concurrent mutation fail closed. Message
+identity is conversation-scoped: non-null IDs resolve by
+`(conversation_id, message_id)`; nullable IDs fall back to the unique
+`(conversation_id, node_id)` pair. Reuse across conversations is diagnostic-only,
+but a duplicate scoped pair is rejected.
 
 At the pack root, `00_Home.md` is accepted as the producer's optional Obsidian
 navigation artifact. It is not opened by the reader and does not participate in
