@@ -4,7 +4,8 @@
 
 CPF consumes the public contract bundle `openai-obsidian-pack-v1.4`, version
 `1.0.1`, generated from Parsing commit
-`13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d`. Its pinned
+`68643fa74a0e824658db66170441ee5be6f3e24f`, whose producer reproducibility was
+verified from a clean checkout. Its pinned
 `contract-manifest.json` SHA-256 is
 `ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab`.
 The consumer review decision was **B. NORMALIZATION LAYER REQUIRED**.

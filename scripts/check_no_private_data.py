@@ -110,7 +110,7 @@ def _trusted_parser_contract_is_valid(root: Path) -> bool:
         return False
     if provenance.get("contract_manifest_sha256") != TRUSTED_PARSER_CONTRACT_MANIFEST_SHA256:
         return False
-    if provenance.get("upstream_commit") != "13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d":
+    if provenance.get("upstream_commit") != "68643fa74a0e824658db66170441ee5be6f3e24f":
         return False
     declared_hashes = manifest.get("file_hashes", {})
     actual_files = {

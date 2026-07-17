@@ -45,8 +45,9 @@ it does not claim exact Parser V5 compatibility or real anonymization.
 The same bounded runner also consumes the pinned public Parsing contract
 `openai-obsidian-pack-v1.4` through a dedicated reader and normalization layer.
 The byte-identical contract-bundle V1.0.1 is pinned to Parsing commit
-`13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d`; `00_Home.md` is treated only as
-optional navigation and never contributes to evidence or Atlas hashes.
+`68643fa74a0e824658db66170441ee5be6f3e24f`, whose producer reproducibility was
+verified from a clean checkout; `00_Home.md` is treated only as optional
+navigation and never contributes to evidence or Atlas hashes.
 The checked-in upstream synthetic example is sufficient for a contract smoke
 test:
 

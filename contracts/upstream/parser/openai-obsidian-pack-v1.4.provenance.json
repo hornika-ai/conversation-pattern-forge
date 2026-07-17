@@ -3,6 +3,6 @@
   "contract_manifest_sha256": "ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab",
   "imported_for": "public consumer normalization tests",
   "pack_schema": "openai-obsidian-pack-v1.4",
-  "upstream_commit": "13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d",
+  "upstream_commit": "68643fa74a0e824658db66170441ee5be6f3e24f",
   "upstream_project": "Parsing"
 }

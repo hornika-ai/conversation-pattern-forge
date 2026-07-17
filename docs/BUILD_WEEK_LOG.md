@@ -158,3 +158,21 @@ Future entries must record user decisions, Codex contributions, real functionali
   74-file manifest check passed, and `git diff --check` was clean. No private
   pack, personal content, provider, network call, Parser worktree write, stage,
   commit, or push was used.
+
+## 2026-07-17 — Parser V1.4 producer provenance repin
+
+- Re-pinned the active Parser producer provenance from the bundle-publication
+  commit to its clean-checkout reproducibility closure at
+  `68643fa74a0e824658db66170441ee5be6f3e24f`.
+- Verified locally that the new commit directly descends from
+  `13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d`, changes no file in the public
+  contract bundle, and produces a bundle byte-identical to the existing CPF
+  snapshot.
+- The contract remains `openai-obsidian-pack-v1.4`, bundle version `1.0.1`, with
+  unchanged manifest SHA-256
+  `ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab`.
+  No snapshot, layout, schema, required-file, `payload_dispositions.jsonl`, or
+  private-validation behavior changed.
+- Revalidated 131 public tests and 17 targeted reader/snapshot/provenance tests;
+  the anti-leak scanner inspected 270 files, all 73 declared hashes remained
+  valid across the 74-file snapshot, and `git diff --check` passed.
