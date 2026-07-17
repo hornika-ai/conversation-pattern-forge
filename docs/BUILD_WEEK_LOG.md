@@ -134,3 +134,27 @@ Future entries must record user decisions, Codex contributions, real functionali
   network call, asset payload, approval, Core, pattern, workflow, skill, UI,
   stage, commit, or push was used. **PRIVATE RETRIEVAL VALIDATION remains
   unexecuted.**
+
+## 2026-07-17 — Parser V1.4 public contract V1.0.1 import
+
+- Replaced the rejected local compatibility patch with a byte-identical import
+  of the public Parser contract bundle V1.0.1 from committed upstream source
+  `13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d`.
+- Pinned the upstream-generated manifest SHA-256
+  `ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab`
+  and verified every declared file hash. The bundle includes the official
+  synthetic `00_Home.md` and two generated conversation notes.
+- Retained `00_Home.md` only as an optional plain navigation file. Adjacent
+  unknown names, directories, and symlinks remain fail-closed; changing its
+  bytes leaves evidence fingerprints and all derived Atlas hashes unchanged.
+- Added a path-exact Git whitespace attribute for the two byte-identical
+  generated conversation notes and tests proving that code and test files do
+  not inherit the exception.
+- The historical compatibility question for Parser packs lacking
+  `payload_dispositions.jsonl` remains a separate decision; no policy or reader
+  change for that file was made in this import.
+- Revalidated 131 public tests, including 23 targeted contract/reader/slice
+  tests; the anti-leak scanner inspected 270 repository files, the independent
+  74-file manifest check passed, and `git diff --check` was clean. No private
+  pack, personal content, provider, network call, Parser worktree write, stage,
+  commit, or push was used.

@@ -1,15 +1,28 @@
 {
+  "allowed_root_directories": [
+    "10_Conversations",
+    "20_Files",
+    "30_Contexts",
+    "40_Views",
+    "90_Evidence",
+    "_logs",
+    "logs"
+  ],
   "historical_variant": {
     "contract_status": "outside this readable-pack contract",
     "profile": "forensic"
   },
   "optional_files": [
+    "00_Home.md",
     "10_Conversations/**",
     "20_Files/**",
     "30_Contexts/**",
     "40_Views/**",
     "_logs/parse.log",
     "logs/parse.log"
+  ],
+  "optional_root_navigation_files": [
+    "00_Home.md"
   ],
   "pack_schema": "openai-obsidian-pack-v1.4",
   "recommended_profile": "readable_compact",

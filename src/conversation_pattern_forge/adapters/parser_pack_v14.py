@@ -21,11 +21,11 @@ from conversation_pattern_forge.serialization import canonical_hash
 
 
 PACK_SCHEMA = "openai-obsidian-pack-v1.4"
-CONTRACT_BUNDLE_VERSION = "1.0.0"
+CONTRACT_BUNDLE_VERSION = "1.0.1"
 CONTRACT_MANIFEST_SHA256 = (
-    "0a34477cb5378fe606a412966c6eae9f65ddf59053f191387e01eb9735ec78e2"
+    "ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab"
 )
-UPSTREAM_COMMIT = "2c02382802d093a174735e164a26d54f1f282ff5"
+UPSTREAM_COMMIT = "13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d"
 ADAPTER_VERSION = "parser-pack-v14-reader/1.0.0"
 
 
@@ -274,6 +274,7 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
     if root.is_symlink() or not root.is_dir():
         raise _fail("unsafe_path", "pack root must be an existing plain directory")
     allowed_top_level = {
+        "00_Home.md",
         "10_Conversations",
         "20_Files",
         "30_Contexts",
@@ -287,6 +288,9 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
         raise _fail("unsafe_path", "pack root contains a symlink")
     if any(path.name not in allowed_top_level for path in top_level):
         raise _fail("pack_layout_mismatch", "pack root contains an undeclared entry")
+    home = root / "00_Home.md"
+    if home.exists() and not home.is_file():
+        raise _fail("pack_layout_mismatch", "00_Home.md must be a plain file")
     evidence = root / "90_Evidence"
     if evidence.is_symlink() or not evidence.is_dir():
         raise _fail("missing_evidence", "pack root must contain a plain 90_Evidence directory")

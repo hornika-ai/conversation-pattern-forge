@@ -131,6 +131,23 @@ def test_modifying_one_synthetic_message_changes_derived_hashes_and_results(
     assert _ranking(original) != _ranking(changed)
 
 
+def test_changing_navigation_home_does_not_change_evidence_or_derived_hashes(
+    root_dir: Path, tmp_path: Path
+):
+    original_pack = build_extended_pack(root_dir, tmp_path / "original-home")
+    changed_pack = tmp_path / "changed-home"
+    shutil.copytree(original_pack, changed_pack)
+    home = changed_pack / "00_Home.md"
+    home.write_text("# Different synthetic navigation only\n", encoding="utf-8")
+
+    original = _run(root_dir, original_pack, ALPHA_QUESTION)
+    changed = _run(root_dir, changed_pack, ALPHA_QUESTION)
+    assert original.pack.source_hash == changed.pack.source_hash
+    assert original.pack.content_hash == changed.pack.content_hash
+    assert original.scan_run.hashes == changed.scan_run.hashes
+    assert rendered_outputs(original) == rendered_outputs(changed)
+
+
 def test_v14_cli_writes_only_eight_authorized_public_artifacts(
     root_dir: Path, tmp_path: Path
 ):

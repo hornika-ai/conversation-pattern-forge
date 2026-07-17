@@ -3,10 +3,10 @@
 ## Contract pin and decision
 
 CPF consumes the public contract bundle `openai-obsidian-pack-v1.4`, version
-`1.0.0`, generated from Parsing commit
-`2c02382802d093a174735e164a26d54f1f282ff5`. Its pinned
+`1.0.1`, generated from Parsing commit
+`13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d`. Its pinned
 `contract-manifest.json` SHA-256 is
-`0a34477cb5378fe606a412966c6eae9f65ddf59053f191387e01eb9735ec78e2`.
+`ef09538ee06bcae01ec00f6c26047c11ec032c0f24b10e33e42ec85f0fefdeab`.
 The consumer review decision was **B. NORMALIZATION LAYER REQUIRED**.
 
 The complete public bundle is snapshotted under
@@ -22,6 +22,11 @@ message, and asset-link envelopes, then applies the published inter-file
 invariants. Missing or extra evidence files, unknown envelope fields, duplicate
 IDs, orphan relations, invalid branch references, inconsistent counts, symlinks,
 schema drift, invalid JSON/JSONL, or concurrent mutation fail closed.
+
+At the pack root, `00_Home.md` is accepted as the producer's optional Obsidian
+navigation artifact. It is not opened by the reader and does not participate in
+the evidence fingerprint or derived Atlas hashes. Other undeclared root entries,
+directories using that filename, and symlinks remain rejected.
 
 Every required evidence file is hashed before and after the operation. Only four
 record surfaces are parsed:

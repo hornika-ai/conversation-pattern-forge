@@ -40,7 +40,8 @@ readiness status.
 
 CPF additionally pins the complete public consumer bundle for
 `openai-obsidian-pack-v1.4` from Parsing commit
-`2c02382802d093a174735e164a26d54f1f282ff5`. The bundle is stored under
+`13d8d6535edd7e027a3f08fdfc7ceef83d0eeb8d` at contract-bundle version `1.0.1`.
+The bundle is stored under
 `contracts/upstream/parser/` and verified from its original manifest SHA-256 and
 every declared file hash. Normal tests therefore require no access to a Parsing
 checkout. This does not replace or relabel the historical Parser-shaped contract.

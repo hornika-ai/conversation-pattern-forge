@@ -78,6 +78,37 @@ def test_unexpected_evidence_file_and_symlinks_are_rejected(root_dir: Path, tmp_
     _expect_failure(pack, "pack_layout_mismatch")
 
 
+def test_official_home_is_optional_but_other_root_entries_remain_rejected(
+    root_dir: Path, tmp_path: Path
+):
+    pack = _copy(root_dir, tmp_path / "official-home")
+    home = pack / "00_Home.md"
+    home.write_text("# Synthetic Parser home\n", encoding="utf-8")
+    before = home.read_bytes()
+
+    first = read_parser_pack_v14(pack)
+    home.write_text("# Different synthetic navigation only\n", encoding="utf-8")
+    second = read_parser_pack_v14(pack)
+
+    assert first.manifest.schema_version == PACK_SCHEMA
+    assert before != home.read_bytes()
+    assert second.source_hash == first.source_hash
+    assert second.file_hashes == first.file_hashes
+
+    unknown = pack / "00_Home-copy.md"
+    unknown.write_text("# Not declared by the producer contract\n", encoding="utf-8")
+    _expect_failure(pack, "pack_layout_mismatch")
+
+    unknown.unlink()
+    home.unlink()
+    home.mkdir()
+    _expect_failure(pack, "00_Home.md must be a plain file")
+
+    home.rmdir()
+    home.symlink_to(pack / "90_Evidence/pack_manifest.json")
+    _expect_failure(pack, "unsafe_path")
+
+
 def test_schema_version_and_closed_envelopes_are_rejected(root_dir: Path, tmp_path: Path):
     pack = _copy(root_dir, tmp_path)
     manifest_path = pack / "90_Evidence/pack_manifest.json"
