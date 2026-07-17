@@ -101,3 +101,36 @@ Future entries must record user decisions, Codex contributions, real functionali
   commit, push, external-system write, approval, Core, pattern, workflow, skill,
   provider result, or UI artifact was created. **PRIVATE RETRIEVAL VALIDATION has
   not been executed.**
+
+## 2026-07-17 — Private validation entry boundary on public fixture
+
+- Added a triple opt-in boundary for a future private-validation scan. The
+  environment opt-in, explicit lane, and confirmation flag are verified before
+  any input path, output path, or manifest access; no implicit private-pack
+  environment path is consulted.
+- Added external-only path guards, read-only source inventory checks, concurrent
+  mutation detection, restrictive output permissions, atomic file writes, and a
+  complete-run manifest published last with cleanup on failure.
+- Implemented run-scoped HMAC-SHA-256 pseudonymization. The generated secret and
+  reversible source mapping remain only in the restricted external `secrets/`
+  zone; derived candidates, evidence references, summaries, and console output
+  contain no source IDs or raw question.
+- Reused the V1.4 reader/normalizer and question-driven Atlas to emit at most ten
+  ranked candidates plus an `inspection_required` state. No candidate is
+  automatically inspected or selected.
+- Added a separately triple-gated resolver that verifies the pack fingerprint,
+  artifact hashes, mapping integrity, and exact evidence cardinality before
+  revealing only one explicit synthetic candidate. Resolution does not mutate
+  inspection state and does not create approval.
+- Public tests use only external copies of the checked-in upstream synthetic
+  example. They cover missing gates before path access, unsafe paths and
+  symlinks, source immutability, collisions, source-ID confinement, deterministic
+  ranking under a fixed synthetic secret, alpha/beta ranking reversal, bounded
+  evidence resolution, permissions, atomic cleanup, and artifact tampering.
+- Revalidated 127 public tests, including 18 boundary-specific tests; the
+  anti-leak scanner inspected 266 repository files successfully and
+  `git diff --check` passed.
+- No private pack, personal content, private path, real secret, provider, API,
+  network call, asset payload, approval, Core, pattern, workflow, skill, UI,
+  stage, commit, or push was used. **PRIVATE RETRIEVAL VALIDATION remains
+  unexecuted.**

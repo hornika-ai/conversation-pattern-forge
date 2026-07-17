@@ -8,6 +8,30 @@ The Public Build Lane uses synthetic or explicitly approved data and is the only
 
 The Private Validation Lane is opt-in, uses an external path, emits aggregate counts and pseudonymous IDs only, and runs in a separate private session. It never feeds the public demo directly.
 
+The implemented entry boundary has been tested only with an external copy of the
+public Parser V1.4 synthetic contract example. Before any input, output, or
+manifest access it requires all three controls:
+
+- `CPF_PRIVATE_VALIDATION=1`;
+- `--lane private-validation`;
+- `--confirm-private-validation`.
+
+The boundary never consults `PRIVATE_PARSER_PACK_PATH`. Input and output must be
+explicit absolute paths outside the repository, must be disjoint plain
+directories, and must contain no symlink component. Output directories use mode
+`0700`; output files use mode `0600`; files are replaced atomically and the
+complete-run manifest is written last. A failed publication is removed rather
+than presented as a successful run.
+
+Run-scoped identities are HMAC-SHA-256 pseudonyms keyed by a generated secret.
+This is reversible pseudonymization, not anonymization. Source IDs and the secret
+remain only in the restricted external resolution file. Derived ranking
+artifacts contain pseudonyms; their summary contains a keyed question hash, not
+the question. The scan console is aggregate-only and excludes message text,
+source IDs, mappings, questions, and absolute paths. The separately gated
+inspection command intentionally reveals only the evidence messages of one
+chosen candidate in the private terminal and does not confirm inspection.
+
 ## Required controls
 
 - deny-by-default `.gitignore`;
@@ -17,6 +41,11 @@ The Private Validation Lane is opt-in, uses an external path, emits aggregate co
 - logs limited to pseudonymous IDs, versions, counts, statuses, and post-redaction hashes;
 - `scripts/check_no_private_data.py` before commit, publication, video capture, and submission;
 - public CI runs only `tests/public`.
+
+The boundary does not create `CorpusApproval`, `FrozenEvidenceSlice`, Episodes,
+Occurrences, Patterns, Assessments, Workflows, Skills, provider artifacts, or UI
+state. A real private retrieval run remains subject to a separate human
+authorization and separate session.
 
 ## Incident response
 

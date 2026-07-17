@@ -90,12 +90,51 @@ No live or captured-replay provider is implemented or called by this milestone.
 
 ## Private Validation Lane
 
-**PRIVATE TEST NOT READY.** The current command intentionally rejects every lane
-other than `public-fixture` before opening the input. The public consumer is now
-aligned to the pinned `openai-obsidian-pack-v1.4` contract, but private adapter
-execution, external pseudonym mapping, human approval, and a parameterized Core
-path through a pattern are not yet implemented together.
-No private pack should be supplied or inspected at this stage. Private opt-in
+**PRIVATE RETRIEVAL VALIDATION HAS NOT BEEN EXECUTED.** A fail-closed entry
+boundary now exists, but it has been exercised only on an external copy of the
+pinned public synthetic V1.4 example. It prepares a future, separately
+authorized top-10 relevance check and stops before confirmation of inspection,
+approval, Core, patterns, workflows, skills, UI, or providers.
+
+The future scan command requires all three opt-ins before it examines either
+path: `CPF_PRIVATE_VALIDATION=1`, `--lane private-validation`, and
+`--confirm-private-validation`. Input and output must be explicit absolute paths
+outside the repository, must not be symlinks, and must not overlap. The example
+paths below are fictitious and suitable only after copying the public synthetic
+pack to an external directory:
+
+```bash
+CPF_PRIVATE_VALIDATION=1 PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.private_validation_boundary scan \
+  --lane private-validation \
+  --confirm-private-validation \
+  --input /private/tmp/example-parser-v14-pack \
+  --output /private/tmp/example-private-ranking-run \
+  --question "Find the synthetic alpha request" \
+  --top-k 10
+```
+
+The scan writes a restricted external store with `derived/`, `secrets/`, and
+`state/` zones. Derived candidates and evidence references contain only
+run-scoped HMAC-SHA-256 pseudonyms; the reversible source mapping and generated
+run secret remain in the restricted `secrets/` zone. The aggregate scan console
+does not print the question, message text, source identities, mapping, or paths.
+
+A separately gated inspection command reveals only the synthetic evidence of
+one explicit candidate and does not record or infer that a human inspected it:
+
+```bash
+CPF_PRIVATE_VALIDATION=1 PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.private_validation_boundary inspect \
+  --lane private-validation \
+  --confirm-private-validation \
+  --input /private/tmp/example-parser-v14-pack \
+  --run-dir /private/tmp/example-private-ranking-run \
+  --candidate-id pcandidate-fictitious
+```
+
+No private pack should be supplied in the Public Build Lane. A real run requires
+a new, explicitly authorized Private Validation Lane session. Private opt-in
 tests remain excluded from public CI and must not run in the public `/feedback`
 session.
 

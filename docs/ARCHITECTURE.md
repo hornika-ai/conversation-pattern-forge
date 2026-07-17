@@ -73,3 +73,35 @@ creates approval, frozen evidence, Core, pattern, workflow, skill, provider, UI,
 or promotion results. The contract alignment decision remains
 **B. NORMALIZATION LAYER REQUIRED**, now implemented only for public synthetic
 consumer validation. Private retrieval validation has not been executed.
+
+## Private validation entry boundary, public-fixture proof only
+
+The next boundary reuses the pinned V1.4 reader, normalizer, question compiler,
+lexical index, signal extractor, and candidate scorer. It does not introduce a
+parallel retrieval engine. A future `private-validation` invocation is blocked
+before any path access unless its environment opt-in, lane, and confirmation
+flag are all present. Valid input and output paths must be absolute, external to
+the repository, non-symlinked, disjoint plain directories. The reader still
+detects concurrent input mutation and never opens `20_Files`.
+
+After ranking, a fresh run secret keys HMAC-SHA-256 pseudonyms for conversation,
+message, and candidate identities. The private store has three zones:
+
+1. `derived/` contains the bounded top-10 candidates, pseudonymous evidence
+   references, an uninspected drill-down state, hashes, and an aggregate summary.
+2. `secrets/` contains the reversible source-to-pseudonym resolution data and
+   run secret, with restrictive permissions.
+3. `state/` contains the complete-run manifest and integrity tag.
+
+Every file is written atomically with restrictive permissions, and the complete
+manifest is published last. A failed publication removes the partial output.
+The scan summary stores a keyed question hash, never the raw question. The
+separate inspect operation verifies pack fingerprint and run integrity, resolves
+only one explicit candidate, and never changes `inspected_candidate_ids`, selects
+a candidate, confirms human inspection, or creates approval.
+
+This boundary is validated only against external copies of the upstream public
+synthetic example. It proves controls and data flow, not relevance on a personal
+corpus. `PseudonymousIdentity` in the generic public corpus API remains the
+historical placeholder; real run-scoped pseudonymization is isolated in the
+private-validation boundary. **PRIVATE RETRIEVAL VALIDATION remains unexecuted.**
