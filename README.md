@@ -22,6 +22,26 @@ The pre-existing forensic Parser remains the source of evidence. This lab does n
 
 The default path uses only synthetic or explicitly approved fixtures. It requires no private Parser pack, network connection, or OpenAI API key.
 
+The question-driven public vertical slice reads the repository-owned Parser-shaped
+record fixture, compiles the human question into a deterministic `ScanSpec`, scans
+every conversation, and stops at uninspected drill-down states. Its output must be
+an explicit directory outside the repository:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.public_vertical_slice \
+  --lane public-fixture \
+  --input fixtures/synthetic/parser_shaped_public_pack \
+  --question "Which conversations compare renderer options and select tools?" \
+  --output /private/tmp/cpf-public-slice
+```
+
+The command emits only the request, scan specification/run, lexical index,
+conversation candidates, exploratory clusters, initial `inspection_required`
+drill-down states, and a run summary. It does not emit an approval, frozen slice,
+episode, occurrence, pattern, workflow, skill, provider result, or promotion
+artifact. The fixture implements the documented public Parser-shaped contract;
+it does not claim exact Parser V5 compatibility or real anonymization.
+
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
@@ -50,11 +70,13 @@ No live or captured-replay provider is implemented or called by this milestone.
 
 ## Private Validation Lane
 
-Private tests are opt-in and require an external pack path. They are excluded from public CI and must not be run in the Codex session submitted through `/feedback`.
-
-```bash
-RUN_PRIVATE_PACK_TESTS=1 PRIVATE_PARSER_PACK_PATH=/external/path pytest -q tests/private_opt_in
-```
+**PRIVATE TEST NOT READY.** The current command intentionally rejects every lane
+other than `public-fixture` before opening the input. The exact Parser V5 record
+contract, private adapter execution, external pseudonym mapping, human approval,
+and parameterized Core path through a pattern are not yet implemented together.
+No private pack should be supplied or inspected at this stage. Private opt-in
+tests remain excluded from public CI and must not run in the public `/feedback`
+session.
 
 Do not place private data inside this repository, even temporarily.
 

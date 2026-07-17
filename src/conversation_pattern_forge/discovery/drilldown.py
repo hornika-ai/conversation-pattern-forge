@@ -51,3 +51,21 @@ def inspected_state(cluster: CandidateCluster, *, tie_breaker: str) -> DrillDown
         tie_breaker=tie_breaker,
         status="ready_for_approval",
     )
+
+
+def inspection_required_state(
+    cluster: CandidateCluster,
+    *,
+    tie_breaker: str,
+) -> DrillDownState:
+    """Initialize progressive human review without inferring inspection."""
+    ordered = cluster.candidate_ids
+    return DrillDownState(
+        drill_down_id=f"drill-down-{cluster.cluster_id}",
+        candidate_cluster_id=cluster.cluster_id,
+        ordered_candidate_ids=ordered,
+        inspected_candidate_ids=(),
+        selected_candidate_id=None,
+        tie_breaker=tie_breaker,
+        status="inspection_required",
+    )

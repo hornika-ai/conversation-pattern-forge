@@ -55,3 +55,15 @@ Future entries must record user decisions, Codex contributions, real functionali
 - Kept every assessment at `status: proposed`; no ReviewDecision, approval, WorkflowCandidate, provider call, or model output was created.
 - Added negative tests for insufficient shared gestures, false model claims, invalid support cardinality/duplicates, mapping-order changes, tampered pattern hashes, and accidental workflow implementation.
 - Revalidated under Python 3.12: 65 public tests passed and the assessment artifacts reproduced exactly from the synthetic fixtures.
+
+## 2026-07-17 — Question-driven Parser-shaped public vertical slice
+
+- Added an explicit record-level **Parser-shaped public contract** and a four-conversation/eight-message synthetic pack. The repository still lacks sufficient authoritative information to claim exact Parser V5 compatibility.
+- Implemented a read-only, fail-closed public adapter that verifies required files, manifest hashes/counts, line-level JSON records, unique IDs, message-to-conversation relations, roles, and contiguous ordering. The private adapter remains closed.
+- Introduced source-neutral corpus objects without forcing synthetic provenance, while preserving the historical synthetic milestone APIs and outputs.
+- Compiled the human `DiscoveryRequest` question into deterministic `ScanSpec` query terms. Question relevance now changes candidate ordering and is reported separately from workflow-signal reasons.
+- Scanned all four fixture conversations, retained assistant-only/theme-neighbor and `unmapped` negatives, derived content/spec/version-based candidate and cluster IDs/hashes, and grouped candidates only by observed signal state with `pattern_claimed: false`.
+- Added exact `evidence://conversation/message` resolution and initialized every drill-down at `inspection_required`, with no inspected or selected candidate.
+- Added a `public-fixture` command that requires an external, non-symlink output directory. Private lanes fail before input access; no approval, FrozenEvidenceSlice, Core, pattern, workflow, skill, provider, UI, or promotion artifact is emitted.
+- Verified 89 public tests and the anti-leak scanner after implementation. No private pack, personal content, identity map, secret, provider, API, network call, external-system write, WorkflowCandidate branch, stage, commit, push, or publication was used.
+- Readiness remains **PRIVATE TEST NOT READY** pending exact V5 contract alignment, private pseudonym handling, deny-by-default approval, and parameterized Core execution through a pattern.

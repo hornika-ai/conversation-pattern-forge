@@ -79,6 +79,17 @@ def representative_schema_objects(root: Path, result: MilestoneResult) -> dict[s
             "message_count": 0,
             "source_hash": HASH,
         },
+        "parser_shaped_conversation_record.schema.json": {
+            "conversation_id": "fixture-conversation-example",
+            "position": 0,
+        },
+        "parser_shaped_message_record.schema.json": {
+            "message_id": "fixture-message-example",
+            "conversation_id": "fixture-conversation-example",
+            "role": "user",
+            "content": "Create a synthetic example.",
+            "position": 0,
+        },
         "pattern_assessment.schema.json": {
             "assessment_id": "schema-example-assessment",
             "assessment_version": 1,

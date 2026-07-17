@@ -1,0 +1,8 @@
+{"message_id":"motion-user-01","conversation_id":"fixture-motion-draft","role":"user","content":"Create a motion sequence, draft an animation prompt, and preserve continuity between shots.","position":0}
+{"message_id":"motion-assistant-01","conversation_id":"fixture-motion-draft","role":"assistant","content":"I can organize the sequence and review the prompt constraints.","position":1}
+{"message_id":"render-user-01","conversation_id":"fixture-render-compare","role":"user","content":"Compare renderer options, configure duration settings, and select the best tool.","position":0}
+{"message_id":"render-assistant-01","conversation_id":"fixture-render-compare","role":"assistant","content":"I can inspect the variants and package the selected configuration.","position":1}
+{"message_id":"label-user-01","conversation_id":"fixture-label-rename","role":"user","content":"Rename the archive label for the sample collection.","position":0}
+{"message_id":"label-assistant-01","conversation_id":"fixture-label-rename","role":"assistant","content":"The label can be updated without changing the records.","position":1}
+{"message_id":"theme-user-01","conversation_id":"fixture-theme-neighbor","role":"user","content":"Animation workflow notes mention a renderer and prompt vocabulary.","position":0}
+{"message_id":"theme-assistant-01","conversation_id":"fixture-theme-neighbor","role":"assistant","content":"Create a plan, generate a sequence, and select an output.","position":1}

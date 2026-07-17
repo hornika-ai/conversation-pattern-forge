@@ -1,0 +1,23 @@
+{
+  "approval_status": "synthetic_fixture",
+  "approved_at": "2026-07-17T00:00:00Z",
+  "content_hashes": {
+    "conversation_records.jsonl": "sha256:472a91aa826c78ec418d89fe3e5596bfa3470f77c3c38dbe5393b611206a915c",
+    "message_records.jsonl": "sha256:28ebd665388574d9e9729d261d606bb459adebd77885a1799e8788b5db81af03"
+  },
+  "contract_version": "parser-shaped-public/1.0.0",
+  "conversation_count": 4,
+  "conversation_records": "conversation_records.jsonl",
+  "dataset_id": "parser-shaped-public-question-slice-v1",
+  "message_count": 8,
+  "message_records": "message_records.jsonl",
+  "pack_id": "parser-shaped-public-pack-v1",
+  "pack_schema": "parser-shaped-public-records",
+  "redaction_version": "not-applicable-synthetic/1.0.0",
+  "restrictions_of_use": [
+    "Public synthetic fixture only.",
+    "Does not claim exact Parser V5 compatibility.",
+    "Must not be represented as anonymized private data."
+  ],
+  "source_class": "synthetic"
+}

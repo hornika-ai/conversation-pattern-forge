@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:parser-shaped-message-record:1.0.0",
+  "title": "Parser-shaped Public Message Record",
+  "type": "object",
+  "required": ["message_id", "conversation_id", "role", "content", "position"],
+  "properties": {
+    "message_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "conversation_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "role": {"enum": ["user", "assistant"]},
+    "content": {"type": "string", "minLength": 1},
+    "position": {"type": "integer", "minimum": 0},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

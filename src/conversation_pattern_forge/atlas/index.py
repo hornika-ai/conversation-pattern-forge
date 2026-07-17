@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from conversation_pattern_forge.serialization import canonical_hash
+from conversation_pattern_forge.corpus.models import CorpusConversation
 
 
 COMPONENT_STATUS = "implemented_first_milestone"
@@ -101,7 +102,9 @@ def load_synthetic_corpus(path: Path) -> tuple[SyntheticConversation, ...]:
     return ordered
 
 
-def build_lexical_index(conversations: tuple[SyntheticConversation, ...]) -> LexicalIndex:
+def build_lexical_index(
+    conversations: tuple[SyntheticConversation, ...] | tuple[CorpusConversation, ...],
+) -> LexicalIndex:
     """Build postings ordered by conversation, message position, and token position."""
     ordered_conversations = tuple(sorted(conversations, key=lambda item: item.conversation_id))
     input_hash = canonical_hash([conversation.to_dict() for conversation in ordered_conversations])

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from conversation_pattern_forge.atlas.index import SyntheticConversation, tokenize
+from conversation_pattern_forge.corpus.models import CorpusConversation, CorpusMessage
 
 
 CONFIG_SOURCE = "configs/atlas_taxonomy.v1.json"
@@ -61,11 +62,20 @@ class ExtractedSignals:
         }
 
 
-def _ref(conversation: SyntheticConversation, message_ref: str) -> str:
-    return f"{conversation.conversation_id}/{message_ref}"
+def _ref(
+    conversation: SyntheticConversation | CorpusConversation,
+    message: object,
+) -> str:
+    if isinstance(message, CorpusMessage):
+        return message.evidence_ref
+    return f"{conversation.conversation_id}/{getattr(message, 'message_ref')}"
 
 
-def extract_signals(conversation: SyntheticConversation) -> ExtractedSignals:
+def extract_signals(
+    conversation: SyntheticConversation | CorpusConversation,
+    *,
+    theme_terms: frozenset[str] | None = None,
+) -> ExtractedSignals:
     intent_refs: list[str] = []
     expected_refs: list[str] = []
     gesture_refs: dict[str, list[str]] = {}
@@ -74,10 +84,11 @@ def extract_signals(conversation: SyntheticConversation) -> ExtractedSignals:
     assistant_refs: list[str] = []
     theme_refs: list[str] = []
 
+    effective_theme_terms = THEME_TERMS if theme_terms is None else theme_terms
     for message in conversation.messages:
         words = frozenset(tokenize(message.text))
-        evidence_ref = _ref(conversation, message.message_ref)
-        if words & THEME_TERMS:
+        evidence_ref = _ref(conversation, message)
+        if words & effective_theme_terms:
             theme_refs.append(evidence_ref)
         if message.role == "assistant":
             if any(words & terms for terms in WORK_GESTURE_TERMS.values()):

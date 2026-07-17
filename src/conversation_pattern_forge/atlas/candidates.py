@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from conversation_pattern_forge.atlas.index import SyntheticConversation
+from conversation_pattern_forge.atlas.question import QUESTION_SCORER_VERSION, score_question_relevance
 from conversation_pattern_forge.atlas.scoring import SCORER_VERSION, score_signals
 from conversation_pattern_forge.atlas.signals import SIGNAL_EXTRACTOR_VERSION, ExtractedSignals, extract_signals
+from conversation_pattern_forge.corpus.models import CorpusConversation
 from conversation_pattern_forge.serialization import canonical_hash
 
 
@@ -86,6 +88,93 @@ def derive_candidates(
     return tuple(
         sorted(
             (derive_candidate(conversation, weights) for conversation in conversations),
+            key=lambda candidate: (-candidate.score, candidate.pseudonymous_conversation_id),
+        )
+    )
+
+
+def derive_question_driven_candidate(
+    conversation: CorpusConversation,
+    weights: dict[str, float],
+    *,
+    question_terms: tuple[str, ...],
+    scan_spec_hash: str,
+) -> ConversationCandidate:
+    """Combine workflow evidence and question relevance without conflating them."""
+    signals = extract_signals(conversation, theme_terms=frozenset(question_terms))
+    workflow_score = score_signals(signals, weights)
+    question_score = score_question_relevance(conversation, question_terms)
+    score = round(workflow_score.score + question_score.score, 6)
+    reasons = tuple(sorted(workflow_score.reasons + (question_score.reason,)))
+    refs = tuple(
+        sorted(
+            set(
+                signals.human_intent_refs
+                + signals.expected_result_refs
+                + signals.artifact_refs
+                + signals.tool_refs
+                + signals.assistant_corroboration_refs
+                + signals.theme_refs
+                + question_score.evidence_refs
+                + tuple(ref for refs in signals.work_gestures.values() for ref in refs)
+            )
+        )
+    )
+    identity_seed = {
+        "conversation": conversation.to_dict(),
+        "scan_spec_hash": scan_spec_hash,
+        "signal_extractor": SIGNAL_EXTRACTOR_VERSION,
+        "workflow_scorer": SCORER_VERSION,
+        "question_scorer": QUESTION_SCORER_VERSION,
+    }
+    candidate_id = f"candidate-{canonical_hash(identity_seed).removeprefix('sha256:')[:16]}"
+    base = {
+        "candidate_id": candidate_id,
+        "pseudonymous_conversation_id": conversation.conversation_id,
+        "score": score,
+        "signals": signals.to_dict(),
+        "reasons": list(reasons),
+        "evidence_refs": list(refs),
+        "context_status": "explicit" if signals.human_intent_refs else "observed",
+        "versions": {
+            "signal_extractor": SIGNAL_EXTRACTOR_VERSION,
+            "workflow_scorer": SCORER_VERSION,
+            "question_scorer": QUESTION_SCORER_VERSION,
+        },
+        "scan_spec_hash": scan_spec_hash,
+        "workflow_score": workflow_score.score,
+        "question_score": question_score.score,
+    }
+    return ConversationCandidate(
+        candidate_id=candidate_id,
+        pseudonymous_conversation_id=conversation.conversation_id,
+        score=score,
+        signals=signals,
+        reasons=reasons,
+        evidence_refs=refs,
+        context_status=base["context_status"],
+        candidate_hash=canonical_hash(base),
+    )
+
+
+def derive_question_driven_candidates(
+    conversations: tuple[CorpusConversation, ...],
+    weights: dict[str, float],
+    *,
+    question_terms: tuple[str, ...],
+    scan_spec_hash: str,
+) -> tuple[ConversationCandidate, ...]:
+    return tuple(
+        sorted(
+            (
+                derive_question_driven_candidate(
+                    conversation,
+                    weights,
+                    question_terms=question_terms,
+                    scan_spec_hash=scan_spec_hash,
+                )
+                for conversation in conversations
+            ),
             key=lambda candidate: (-candidate.score, candidate.pseudonymous_conversation_id),
         )
     )
