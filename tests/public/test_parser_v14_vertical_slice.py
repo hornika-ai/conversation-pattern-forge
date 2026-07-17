@@ -60,8 +60,64 @@ def test_v14_slice_is_deterministic_and_questions_change_exact_ranking(
     ]
     assert first.scan_run.input_hash == beta.scan_run.input_hash
     assert first.scan_run.result_hash != beta.scan_run.result_hash
-    assert first.scan_run.versions["normalizer"] == "parser-pack-v14-normalizer/1.1.0"
-    assert first.scan_run.adapter_version == "parser-pack-v14-reader/1.1.0"
+    assert first.scan_run.versions["normalizer"] == "parser-pack-v14-normalizer/1.2.0"
+    assert first.scan_run.adapter_version == "parser-pack-v14-reader/1.2.0"
+
+
+def test_non_message_surface_branch_refs_are_opaque_in_scan_outputs(
+    root_dir: Path, tmp_path: Path
+):
+    pack = build_extended_pack(root_dir, tmp_path / "opaque-branch-pack")
+    messages_path = pack / "90_Evidence/messages.jsonl"
+    messages = read_jsonl(messages_path)
+    source_targets = (
+        "synthetic-structural-like-target",
+        "synthetic-absent-target",
+    )
+    for message in messages:
+        if message["node_id"] == "alpha-node-user":
+            message["parent_id"] = source_targets[0]
+            message["child_ids"].append(source_targets[1])
+    write_jsonl(messages_path, messages)
+
+    first = _run(root_dir, pack, ALPHA_QUESTION)
+    repeat = _run(root_dir, pack, ALPHA_QUESTION)
+    assert first == repeat
+    assert rendered_outputs(first) == rendered_outputs(repeat)
+    assert first.scan_run.input_hash == repeat.scan_run.input_hash
+    assert first.scan_run.result_hash == repeat.scan_run.result_hash
+
+    alpha = next(
+        conversation
+        for conversation in first.pack.conversations
+        if conversation.source_identity.conversation_id == "contract-conversation-alpha"
+    )
+    user = next(
+        message
+        for message in alpha.messages
+        if message.source_identity.node_id == "alpha-node-user"
+    )
+    assert user.parent_id.startswith("corpus-mapping-node-ref-")
+    assert user.child_ids[-1].startswith("corpus-mapping-node-ref-")
+    assert user.parent_id != user.child_ids[-1]
+    assert len(first.pack.conversations) == 2
+    assert first.pack.message_count == 5
+
+    public_output = json.dumps(rendered_outputs(first), sort_keys=True)
+    normalized_messages = json.dumps(
+        [conversation.to_dict() for conversation in first.pack.conversations],
+        sort_keys=True,
+    )
+    for source_target in source_targets:
+        assert source_target not in public_output
+        assert source_target not in normalized_messages
+    for source_node_id in (
+        "alpha-node-user",
+        "alpha-node-assistant",
+        "alpha-node-tool-branch",
+    ):
+        assert source_node_id not in public_output
+        assert source_node_id not in normalized_messages
 
 
 def test_all_v14_evidence_refs_resolve_branches_without_marking_inspection(

@@ -137,7 +137,7 @@ def test_schema_version_and_closed_envelopes_are_rejected(root_dir: Path, tmp_pa
     _expect_failure(pack, "schema_validation")
 
 
-def test_duplicates_orphans_counts_and_branch_links_are_rejected(root_dir: Path, tmp_path: Path):
+def test_duplicates_orphans_and_counts_are_rejected(root_dir: Path, tmp_path: Path):
     cases = []
     duplicate = _copy(root_dir, tmp_path / "duplicate")
     messages_path = duplicate / "90_Evidence/messages.jsonl"
@@ -160,15 +160,116 @@ def test_duplicates_orphans_counts_and_branch_links_are_rejected(root_dir: Path,
     write_jsonl(conversations_path, conversations)
     cases.append((mismatch, "count_mismatch"))
 
-    branch = _copy(root_dir, tmp_path / "branch")
-    messages_path = branch / "90_Evidence/messages.jsonl"
-    messages = read_jsonl(messages_path)
-    messages[0]["parent_id"] = "missing-node"
-    write_jsonl(messages_path, messages)
-    cases.append((branch, "orphan_branch"))
-
     for pack, pattern in cases:
         _expect_failure(pack, pattern)
+
+
+def test_non_message_surface_branch_references_are_opaque_scoped_and_deterministic(
+    root_dir: Path, tmp_path: Path
+):
+    pack = _copy(root_dir, tmp_path / "opaque-branches")
+    messages_path = pack / "90_Evidence/messages.jsonl"
+    messages = read_jsonl(messages_path)
+    alpha_user = _message_row(
+        messages, "contract-conversation-alpha", "alpha-node-user"
+    )
+    alpha_assistant = _message_row(
+        messages, "contract-conversation-alpha", "alpha-node-assistant"
+    )
+    beta_user = _message_row(messages, "contract-conversation-beta", "beta-node-user")
+    shared_target = "synthetic-non-message-surface-shared"
+    second_target = "synthetic-non-message-surface-second"
+
+    alpha_user["parent_id"] = shared_target
+    alpha_assistant["child_ids"] = [shared_target, second_target]
+    beta_user["parent_id"] = shared_target
+    write_jsonl(messages_path, messages)
+
+    raw = read_parser_pack_v14(pack)
+    raw_alpha_user = next(
+        message
+        for message in raw.messages
+        if message.conversation_id == "contract-conversation-alpha"
+        and message.node_id == "alpha-node-user"
+    )
+    raw_alpha_assistant = next(
+        message
+        for message in raw.messages
+        if message.conversation_id == "contract-conversation-alpha"
+        and message.node_id == "alpha-node-assistant"
+    )
+    assert raw_alpha_user.parent_id == shared_target
+    assert raw_alpha_assistant.child_ids == (shared_target, second_target)
+
+    first = ParserPackV14Normalizer().normalize(
+        raw, source_class="public-contract-test"
+    )
+    second = ParserPackV14Normalizer().normalize(
+        raw, source_class="public-contract-test"
+    )
+    assert first == second
+    assert first.content_hash == second.content_hash
+    assert first.message_count == len(messages)
+
+    alpha = next(
+        conversation
+        for conversation in first.conversations
+        if conversation.source_identity.conversation_id == "contract-conversation-alpha"
+    )
+    beta = next(
+        conversation
+        for conversation in first.conversations
+        if conversation.source_identity.conversation_id == "contract-conversation-beta"
+    )
+    normalized_alpha_user = next(
+        message
+        for message in alpha.messages
+        if message.source_identity.node_id == "alpha-node-user"
+    )
+    normalized_alpha_assistant = next(
+        message
+        for message in alpha.messages
+        if message.source_identity.node_id == "alpha-node-assistant"
+    )
+    normalized_beta_user = next(
+        message
+        for message in beta.messages
+        if message.source_identity.node_id == "beta-node-user"
+    )
+    real_message_ids = {
+        message.message_id
+        for conversation in first.conversations
+        for message in conversation.messages
+    }
+
+    shared_alpha_ref = normalized_alpha_user.parent_id
+    assert shared_alpha_ref is not None
+    assert shared_alpha_ref.startswith("corpus-mapping-node-ref-")
+    assert normalized_alpha_assistant.child_ids[0] == shared_alpha_ref
+    assert normalized_alpha_assistant.child_ids[1].startswith(
+        "corpus-mapping-node-ref-"
+    )
+    assert normalized_alpha_assistant.child_ids[1] != shared_alpha_ref
+    assert normalized_beta_user.parent_id != shared_alpha_ref
+    assert normalized_beta_user.parent_id.startswith("corpus-mapping-node-ref-")
+    assert all(
+        reference not in real_message_ids
+        for reference in normalized_alpha_assistant.child_ids
+    )
+    assert shared_alpha_ref not in real_message_ids
+
+    # Existing message-bearing relations still resolve to real CorpusMessage IDs.
+    assert normalized_alpha_user.child_ids == (normalized_alpha_assistant.message_id,)
+    assert normalized_alpha_assistant.parent_id == normalized_alpha_user.message_id
+
+    serialized = json.dumps(
+        [conversation.to_dict() for conversation in first.conversations],
+        sort_keys=True,
+    )
+    assert shared_target not in serialized
+    assert second_target not in serialized
+    assert len(alpha.messages) == 2
+    assert len(beta.messages) == 2
 
 
 def test_message_identity_is_scoped_by_conversation_and_assets_resolve_scoped_pairs(

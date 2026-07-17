@@ -193,3 +193,25 @@ Future entries must record user decisions, Codex contributions, real functionali
   dependent relations, and invalid cross-conversation dependent references.
 - No private pack, private path, personal content, provider, API, network call,
   external write, or private validation scan was accessed or run.
+
+## 2026-07-18 — Opaque Parser branch references
+
+- Corrected the CPF-only assumption that Parser `parent_id` and `child_ids`
+  must resolve to emitted `messages.jsonl` rows. Reader version
+  `parser-pack-v14-reader/1.2.0` now preserves source mapping-node references
+  without claiming whether an unseen target is structural or absent.
+- Normalizer version `parser-pack-v14-normalizer/1.2.0` keeps existing
+  CorpusMessage IDs for emitted targets and derives deterministic,
+  conversation-scoped `corpus-mapping-node-ref-*` IDs for all other targets.
+  It does not drop or rewrite topology, create phantom messages, expose source
+  node IDs, or make opaque targets resolvable as message evidence.
+- Added synthetic coverage for parent, child, mixed-chain, same-target,
+  cross-conversation scoping, non-collision, source-ID suppression, and
+  deterministic double normalization and scan output.
+- Verified 42 targeted public tests and 137 complete public tests. The anti-leak
+  scanner inspected 270 repository files successfully.
+- Parser authority `427e172a98d97bbb6670e31f0f36c6db123d0ba0`, pack schema
+  `openai-obsidian-pack-v1.4`, contract bundle `1.0.1`, and manifest SHA-256
+  `940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c`
+  remain unchanged. No private input, provider, network call, repository stage,
+  commit, or push was used.

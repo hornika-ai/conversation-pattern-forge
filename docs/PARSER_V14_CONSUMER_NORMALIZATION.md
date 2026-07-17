@@ -21,12 +21,19 @@ The reader accepts a plain pack root containing `90_Evidence/`. It applies
 `pack-layout.json`, validates the V1.4 pack manifest and the closed conversation,
 message, and asset-link envelopes, then applies the published inter-file
 invariants. Missing or extra evidence files, unknown envelope fields, duplicate
-IDs, orphan relations, invalid branch references, inconsistent counts, symlinks,
+IDs, invalid conversation or asset relations, inconsistent counts, symlinks,
 schema drift, invalid JSON/JSONL, or concurrent mutation fail closed. Message
 identity is conversation-scoped: non-null IDs resolve by
 `(conversation_id, message_id)`; nullable IDs fall back to the unique
 `(conversation_id, node_id)` pair. Reuse across conversations is diagnostic-only,
 but a duplicate scoped pair is rejected.
+
+Parser `parent_id` and `child_ids` preserve source mapping-node references;
+they are not guaranteed foreign keys to `messages.jsonl`. The readable V1.4
+surface does not expose the complete mapping-node index, so CPF cannot distinguish
+an existing `message=null` node from a reference absent from the complete source
+mapping. Reader version `parser-pack-v14-reader/1.2.0` therefore preserves these
+raw references internally without imposing message-row membership.
 
 At the pack root, `00_Home.md` is accepted as the producer's optional Obsidian
 navigation artifact. It is not opened by the reader and does not participate in
@@ -53,7 +60,7 @@ the pack.
 | `message_count` | `declared_message_count` | Must equal all JSONL messages, branches included. |
 | `node_id` | internal source node plus message-identity fallback | Mandatory and unique per conversation. |
 | nullable `message_id` | internal source message identity | Corpus message ID uses `message_id`, else `node_id`. |
-| `parent_id`, `child_ids` | normalized corpus message relations | All branches are retained; no main branch is invented. |
+| `parent_id`, `child_ids` | normalized corpus branch references | Emitted-message targets retain their CorpusMessage IDs. Other targets receive deterministic conversation-scoped `corpus-mapping-node-ref-*` IDs; no branch is dropped or rewritten. |
 | open/null `author_role` | open/null corpus role | Only exact `user` can create human intent. |
 | open/null `content_type` | open/null corpus content type | No vocabulary whitelist is imposed. |
 | `text` | corpus message content | Empty is valid; only non-empty text yields index tokens. |
@@ -72,6 +79,16 @@ on this route it contains the derived corpus ID and is paired with
 `PseudonymousIdentity` remains explicitly `not_implemented`. There is no private
 mapping, private command, private output, approval, or implied authorization in
 this milestone.
+
+Normalizer version `parser-pack-v14-normalizer/1.2.0` domain-separates opaque
+branch references from conversation, message, and asset identities. The same
+source target in one conversation yields the same opaque reference whether used
+as parent or child; reuse in another conversation yields a different reference.
+Raw source node IDs are not serialized into public corpus or Atlas artifacts.
+An opaque reference does not create a phantom `CorpusMessage` and is not an
+`EvidenceRef`. CPF makes only the bounded observation that its target is not
+present on the message surface; it does not label the target structural, missing,
+orphan, or malformed.
 
 ## Public route and stopping point
 

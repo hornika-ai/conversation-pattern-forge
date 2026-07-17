@@ -56,9 +56,16 @@ only `pack_manifest.json`, `conversations.jsonl`, `messages.jsonl`, and
 `ParserPackV14Normalizer` then maps source records into generic corpus objects.
 It retains all branches; nullable timestamps, roles, content types, and message
 IDs; opaque non-text and metadata evidence; and structured asset observations.
-Only non-empty message `text` is tokenized. Only an `author_role` exactly equal
-to `user` can establish human intent. Unknown or null roles remain evidence but
-cannot silently become user or assistant.
+Parser branch fields are mapping-node references, not guaranteed message-row
+foreign keys. Targets present as emitted messages keep the existing
+`CorpusMessage` ID; every other target receives a deterministic,
+conversation-scoped `corpus-mapping-node-ref-*` identity. CPF neither drops nor
+rewrites the reference and cannot claim whether the unseen target is structural
+or absent from the complete source mapping. No raw source node ID is serialized
+into public artifacts and no phantom message is created. Only non-empty message
+`text` is tokenized. Only an `author_role` exactly equal to `user` can establish
+human intent. Unknown or null roles remain evidence but cannot silently become
+user or assistant.
 
 The identity layers are explicit:
 

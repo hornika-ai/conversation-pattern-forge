@@ -18,12 +18,27 @@ from conversation_pattern_forge.corpus.models import (
 from conversation_pattern_forge.serialization import canonical_hash
 
 
-NORMALIZER_VERSION = "parser-pack-v14-normalizer/1.1.0"
+NORMALIZER_VERSION = "parser-pack-v14-normalizer/1.2.0"
 
 
 def _derived_id(prefix: str, value: object) -> str:
     suffix = canonical_hash(value).removeprefix("sha256:")[:20]
     return f"{prefix}-{suffix}"
+
+
+def _opaque_mapping_node_reference(
+    source_conversation_id: str,
+    source_node_id: str,
+) -> str:
+    return _derived_id(
+        "corpus-mapping-node-ref",
+        {
+            "source_conversation_id": source_conversation_id,
+            "source_node_id": source_node_id,
+            "identity_kind": "mapping_node_reference",
+            "schema": PACK_SCHEMA,
+        },
+    )
 
 
 class ParserPackV14Normalizer:
@@ -62,6 +77,18 @@ class ParserPackV14Normalizer:
             if item.message_id is not None
         }
 
+        def normalize_branch_reference(
+            source_conversation_id: str,
+            source_node_id: str,
+        ) -> str:
+            scoped_node = (source_conversation_id, source_node_id)
+            if scoped_node in message_id_map:
+                return message_id_map[scoped_node]
+            return _opaque_mapping_node_reference(
+                source_conversation_id,
+                source_node_id,
+            )
+
         messages_by_conversation: dict[str, list[CorpusMessage]] = {
             item.conversation_id: [] for item in raw.conversations
         }
@@ -87,12 +114,18 @@ class ParserPackV14Normalizer:
                         updated_at=item.update_time,
                         node_id=item.node_id,
                         parent_id=(
-                            message_id_map[(source_conversation_id, item.parent_id)]
+                            normalize_branch_reference(
+                                source_conversation_id,
+                                item.parent_id,
+                            )
                             if item.parent_id is not None
                             else None
                         ),
                         child_ids=tuple(
-                            message_id_map[(source_conversation_id, child_id)]
+                            normalize_branch_reference(
+                                source_conversation_id,
+                                child_id,
+                            )
                             for child_id in item.child_ids
                         ),
                         content_type=item.content_type,

@@ -26,7 +26,7 @@ CONTRACT_MANIFEST_SHA256 = (
     "940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c"
 )
 UPSTREAM_COMMIT = "427e172a98d97bbb6670e31f0f36c6db123d0ba0"
-ADAPTER_VERSION = "parser-pack-v14-reader/1.1.0"
+ADAPTER_VERSION = "parser-pack-v14-reader/1.2.0"
 
 
 class ParserPackV14Error(ValueError):
@@ -367,18 +367,6 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
         for item in assets
     ):
         raise _fail("orphan_asset", "asset references an unknown conversation-scoped message identity")
-
-    node_ids_by_conversation: dict[str, set[str]] = {
-        conversation_id: set() for conversation_id in known_conversations
-    }
-    for message in messages:
-        node_ids_by_conversation[message.conversation_id].add(message.node_id)
-    for message in messages:
-        known_nodes = node_ids_by_conversation[message.conversation_id]
-        if message.parent_id is not None and message.parent_id not in known_nodes:
-            raise _fail("orphan_branch", "message parent_id is unknown in its conversation")
-        if any(child_id not in known_nodes for child_id in message.child_ids):
-            raise _fail("orphan_branch", "message child_id is unknown in its conversation")
 
     manifest = _as_manifest(manifest_value)
     if manifest.emitted_conversations != len(conversations):
