@@ -8,7 +8,7 @@ Conversation Pattern Forge is one autonomous lab with three internal components:
 
 The forensic Parser is the only MVP corpus provider. Runtime processing begins at `FrozenEvidenceSlice`, never at the raw export. External systems remain references or future destinations and are never written by the MVP.
 
-The Public Build Lane currently implements the deterministic Corpus Atlas path through `FrozenEvidenceSlice`, message-bounded `Episode` extraction, pattern-independent `ComparableOccurrence` normalization, inspectable deterministic `RecurringPattern` detection, and versioned offline synthetic `PatternAssessment` proposals. Human review decisions, workflows, skills, live/replay providers, UI, and functional promotion remain unimplemented. Functional progress is recorded in `BUILD_WEEK_LOG.md`.
+The Public Build Lane currently implements the deterministic Corpus Atlas path through `FrozenEvidenceSlice`, message-bounded `Episode` extraction, pattern-independent `ComparableOccurrence` normalization, inspectable deterministic `RecurringPattern` detection, and versioned offline synthetic `PatternAssessment` proposals. It also implements a synthetic Atlas-stage candidate review ledger and transcript-free Markdown projection. The later canonical `ReviewDecision`, workflows, skills, live/replay providers, UI, and functional promotion remain unimplemented. Functional progress is recorded in `BUILD_WEEK_LOG.md`.
 
 ## Question-driven Parser public vertical slice
 
@@ -81,6 +81,45 @@ creates approval, frozen evidence, Core, pattern, workflow, skill, provider, UI,
 or promotion results. The contract alignment decision remains
 **B. NORMALIZATION LAYER REQUIRED**, now implemented only for public synthetic
 consumer validation. Private retrieval validation has not been executed.
+
+## Obsidian candidate review boundary
+
+The public review increment treats Obsidian as the intended human review surface
+without adding it as a runtime dependency or write target. A `ReviewSession`
+binds an immutable scan-result hash, DiscoveryRequest identity, and exact
+candidate order. It stores neither the raw question nor a standalone question
+fingerprint. Human inspection, classification,
+selection, rejection, and explicit reopen corrections are recorded as
+hash-chained, append-only `CandidateReviewEvent` objects. An optional bounded
+human rationale is hashed with its event; the effective candidate state is
+derived by deterministic replay. These events are distinct from the later
+canonical `ReviewDecision` for pattern assessments, workflows, skills, and
+promotion.
+
+The Markdown projection contains candidate metadata, audit hashes, and links to
+Parser-owned notes, plus one explicit display-only question or review label, but
+no copied transcript, absolute path, or raw source identity. Display text is
+escaped and is not persisted in the audit ledger or approval lineage. The
+renderer returns a string only and performs no vault write or reverse sync;
+future unvalidated Obsidian edits are `pending`, while only hash-chained ledger
+events are `recorded`.
+
+The pinned Parser V1.4 contract does not provide a record-level
+`conversation_id → relative_note_path` relation. CPF therefore exposes a
+fail-closed locator that accepts only an explicit producer-supplied relation and
+never infers filenames or scans Markdown frontmatter. The public integration
+test supplies a bounded mapping for the official synthetic notes; publishing the
+relation remains an upstream Parser contract task.
+
+Selection is not approval. A separate bridge creates `CorpusApproval` with four
+independent permissions and an immutable `ReviewApprovalReceipt` that explicitly
+binds the review session and ledger hash, then may create a synthetic
+`FrozenEvidenceSlice` only when local analysis is explicitly allowed. A later
+reopen changes the ledger hash and requires a new approval lineage without
+mutating an earlier receipt or frozen slice. A lineage guard rejects a selected
+candidate or review state as direct `WorkflowCandidate` input. The canonical
+Core chain through episodes, occurrences, patterns, and assessment remains
+mandatory. See `OBSIDIAN_REVIEW_LOOP.md` for the complete contract.
 
 ## Private validation entry boundary, public-fixture proof only
 

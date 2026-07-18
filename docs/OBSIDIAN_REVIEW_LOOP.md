@@ -1,0 +1,147 @@
+# Obsidian candidate review loop
+
+## Scope
+
+This public contract defines the smallest human review loop between immutable
+Corpus Atlas results and the existing `CorpusApproval` boundary. Parser remains
+the evidence producer and owner of conversation Markdown notes. CPF records
+review metadata and lineage. Obsidian is the intended human surface, but this
+repository renders Markdown in memory only and never writes to a vault.
+
+The implemented proof is synthetic-only. It does not consume a private pack,
+reuse a private classification, duplicate a transcript, or create a workflow,
+skill, provider result, promotion plan, or external-system mutation.
+
+## Separated contracts
+
+1. `ReviewSession` binds one immutable `ScanRun.result_hash`, the originating
+   `DiscoveryRequest` identity, and the exact ranked candidate order to a
+   deterministic review-session identity. It stores neither the raw discovery
+   question nor a standalone deterministic fingerprint of it.
+2. `CandidateReviewEvent` is one human action in a contiguous, hash-chained,
+   append-only ledger. An optional, human-authored `human_rationale` is part of
+   the canonical event hash; it is never inferred from Atlas reasons or evidence.
+   It is an Atlas-stage event, not the later canonical `ReviewDecision` used for
+   assessments, workflows, skills, and promotion.
+3. `CandidateEffectiveReviewState` is derived by replaying the verified event
+   chain. It is never stored as an authoritative replacement for the events.
+4. `ParserConversationNoteLocator` consumes an explicit Parser-owned relation
+   and resolves only controlled relative paths below `10_Conversations/`.
+5. The Markdown projection contains candidate IDs, scores, reasons, relative
+   Parser-note links, classifications, human rationales, effective states,
+   decisions, audit hashes, and one explicit display-only question or review
+   label. It contains no transcript copy or absolute path and performs no write.
+6. `approve_selected_candidates` is a separate action. Selection alone creates
+   neither a `CorpusApproval` nor downstream state. A
+   `ReviewApprovalReceipt` binds the resulting immutable approval to the exact
+   `review_session_id` and `review_ledger_hash` used to create it.
+
+## Classification and state machine
+
+Allowed classifications are:
+
+- `relevant`;
+- `partially_relevant`;
+- `not_relevant`;
+- `false_positive`.
+
+Effective states have these meanings:
+
+| State | Meaning |
+| --- | --- |
+| `discovered` | The immutable scan emitted the candidate; no human inspection is recorded. |
+| `inspected` | A human inspection event is recorded; no classification is implied. |
+| `classified` | The inspected candidate has an explicit classification; no selection is implied. |
+| `selected` | A separate selection event followed an eligible `relevant` or `partially_relevant` classification. |
+| `rejected` | A separate rejection event followed classification. |
+
+Inspection must precede classification. Classification may be superseded by a
+later classification while all earlier events remain present. Selection and
+rejection remain effective terminal decisions until an explicit `reopen` event.
+`reopen` is accepted only from `selected` or `rejected`, returns the effective
+state to `classified`, retains inspection and the latest classification, and
+clears the effective decision. A new `select` or `reject` event is then required.
+Reopening never edits an earlier event.
+
+`human_rationale` is optional, exact, limited to 500 characters, and rejects
+blank-only text and control characters. When supplied on a later event it becomes
+the effective display rationale while every earlier rationale remains present in
+the ledger. Replaying identical valid events produces identical effective states
+and ledger hashes. A broken sequence, hash link, event hash, candidate identity,
+action, classification, rationale, or transition fails closed.
+
+## Display and synchronization semantics
+
+The renderer requires one explicit `display_question` or `review_label`. That
+value is validated and Markdown-escaped, then used only to render the in-memory
+review note. The raw display value is not serialized in `ReviewSession`, review
+events, the ledger, approval receipts, or frozen evidence. The audit surface
+retains the DiscoveryRequest identity but no raw question, question tokens, or
+standalone deterministic question fingerprint.
+
+`pending` means a future human edit made in Obsidian that CPF has not yet
+validated and appended. `recorded` means a validated `CandidateReviewEvent`
+present in the hash chain. This increment renders Markdown in memory only: it
+does not read edits back from Obsidian, synchronize a vault, or convert pending
+edits into recorded events.
+
+## Parser note-locator gap
+
+The pinned `openai-obsidian-pack-v1.4` contract publishes conversation IDs and
+includes synthetic Markdown notes in its example, but it does **not** publish a
+record-level `conversation_id → relative_note_path` relation. CPF must not derive
+filenames from dates or titles and must not scan Markdown frontmatter to become a
+second parser.
+
+The current locator therefore accepts only an explicit relation supplied at its
+boundary. The public vertical test injects a small producer-shaped relation for
+the two official synthetic notes. This proves consumer behavior but does not
+close the upstream contract gap. A future Parser task should publish a stable,
+validated relative-note locator relation without changing evidence ownership.
+
+The locator relation remains internal. Public review and audit objects contain
+only the candidate ID and controlled relative path; they do not serialize the
+source conversation identity or the relation mapping. Paths must be POSIX
+relative Markdown paths below `10_Conversations/`; absolute paths, traversal,
+normalization tricks, control characters, Markdown-link injection characters,
+duplicates, missing files, and symlinks fail closed.
+
+## Canonical Core lineage
+
+The review loop preserves the existing product chain:
+
+```text
+Parser evidence
+→ Atlas candidate and cluster
+→ ReviewSession + append-only CandidateReviewEvent
+→ derived effective state
+→ explicit selection
+→ separate CorpusApproval + ReviewApprovalReceipt
+→ FrozenEvidenceSlice
+→ Episode
+→ ComparableOccurrence
+→ RecurringPattern
+→ PatternAssessment
+→ WorkflowCandidate
+→ append-only ReviewDecision
+→ ApprovedWorkflow
+→ SkillEligibility
+→ OptionalSkillCandidate
+→ separate review
+→ preview-only promotion
+```
+
+The public guard in `core/workflow.py` rejects a selected candidate or review
+state as a `WorkflowCandidate` input. Workflow lineage must begin from a
+workflow-routed `VersionedPatternAssessment`; this increment does not implement
+`WorkflowCandidate` itself.
+
+The synthetic bridge freezes evidence only after a distinct `CorpusApproval`
+whose four permissions remain independently deny-by-default. Its immutable
+`ReviewApprovalReceipt` records the exact review session and ledger hash; those
+lineage fields are also copied into each synthetic frozen record. Later review
+events cannot mutate an existing approval, receipt, or `FrozenEvidenceSlice`.
+Approving after a correction creates a new ledger hash and distinct approval
+lineage. Local-analysis permission is required to create the synthetic
+`FrozenEvidenceSlice`. Selection does not imply model processing, public demo,
+repository permission, workflow approval, skill eligibility, or promotion.

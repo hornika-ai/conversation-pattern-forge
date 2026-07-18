@@ -1,0 +1,127 @@
+"""Deterministic, transcript-free Markdown projection for human review in Obsidian."""
+
+from __future__ import annotations
+
+from conversation_pattern_forge.atlas.candidates import ConversationCandidate
+from conversation_pattern_forge.review.candidate_review import (
+    CandidateEffectiveReviewState,
+    ReviewSession,
+)
+from conversation_pattern_forge.review.note_locator import CandidateNoteLink
+
+
+MARKDOWN_PROJECTION_VERSION = "obsidian-candidate-review/1.0.0"
+DISPLAY_CONTEXT_MAX_CHARS = 300
+
+
+def _cell(value: object) -> str:
+    rendered = str(value)
+    for source, replacement in (
+        ("&", "&amp;"),
+        ("<", "&lt;"),
+        (">", "&gt;"),
+        ("|", "\\|"),
+        ("`", "\\`"),
+        ("[", "\\["),
+        ("]", "\\]"),
+    ):
+        rendered = rendered.replace(source, replacement)
+    return rendered
+
+
+def _display_context(value: str, *, field_name: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field_name} must be non-blank")
+    if len(value) > DISPLAY_CONTEXT_MAX_CHARS:
+        raise ValueError(
+            f"{field_name} must not exceed {DISPLAY_CONTEXT_MAX_CHARS} characters"
+        )
+    if any(ord(character) < 32 or ord(character) == 127 for character in value):
+        raise ValueError(f"{field_name} must not contain control characters")
+    return _cell(value)
+
+
+def _is_namespaced_sha256(value: str) -> bool:
+    digest = value.removeprefix("sha256:")
+    return (
+        value.startswith("sha256:")
+        and len(digest) == 64
+        and all(character in "0123456789abcdef" for character in digest)
+    )
+
+
+def render_candidate_review_markdown(
+    session: ReviewSession,
+    candidates: tuple[ConversationCandidate, ...],
+    states: tuple[CandidateEffectiveReviewState, ...],
+    note_links: tuple[CandidateNoteLink, ...],
+    *,
+    ledger_hash: str,
+    display_question: str | None = None,
+    review_label: str | None = None,
+) -> str:
+    """Render only review metadata and an opaque link to the Parser-owned note."""
+    if not _is_namespaced_sha256(ledger_hash):
+        raise ValueError("review projection requires the verified ledger hash")
+    if (display_question is None) == (review_label is None):
+        raise ValueError("review projection requires exactly one display question or label")
+    context_label = "Review question" if display_question is not None else "Review label"
+    context_value = _display_context(
+        display_question if display_question is not None else review_label,
+        field_name=context_label,
+    )
+    candidates_by_id = {item.candidate_id: item for item in candidates}
+    states_by_id = {item.candidate_id: item for item in states}
+    links_by_id = {item.candidate_id: item for item in note_links}
+    required = set(session.ordered_candidate_ids)
+    if (
+        set(candidates_by_id) != required
+        or set(states_by_id) != required
+        or set(links_by_id) != required
+    ):
+        raise ValueError("review projection inputs must exactly match the review session")
+
+    lines = [
+        "# CPF synthetic candidate review",
+        "",
+        f"- Review session: `{_cell(session.review_session_id)}`",
+        f"- Scan run: `{_cell(session.scan_run_id)}`",
+        f"- Scan result: `{_cell(session.scan_result_hash)}`",
+        f"- Review ledger: `{_cell(ledger_hash)}`",
+        f"- {context_label}: {context_value}",
+        f"- Projection contract: `{MARKDOWN_PROJECTION_VERSION}`",
+        (
+            "- Evidence ownership: Parser owns the conversation note; "
+            "CPF does not duplicate its transcript."
+        ),
+        "",
+        (
+            "| Candidate | Score | Reasons | Parser note | Classification | "
+            "Human rationale | Effective state | Decision |"
+        ),
+        "| --- | ---: | --- | --- | --- | --- | --- | --- |",
+    ]
+    for candidate_id in session.ordered_candidate_ids:
+        candidate = candidates_by_id[candidate_id]
+        state = states_by_id[candidate_id]
+        link = links_by_id[candidate_id]
+        reasons = "<br>".join(_cell(reason) for reason in candidate.reasons) or "none"
+        classification = state.classification.value if state.classification else "unclassified"
+        rationale = state.latest_human_rationale or "none"
+        lines.append(
+            "| "
+            + " | ".join(
+                (
+                    f"`{_cell(candidate_id)}`",
+                    f"{candidate.score:.6f}",
+                    reasons,
+                    f"[[{_cell(link.relative_note_path)}|Open Parser note]]",
+                    classification,
+                    _cell(rationale),
+                    state.state.value,
+                    state.decision.value,
+                )
+            )
+            + " |"
+        )
+    return "\n".join(lines) + "\n"

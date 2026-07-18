@@ -215,3 +215,44 @@ Future entries must record user decisions, Codex contributions, real functionali
   `940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c`
   remain unchanged. No private input, provider, network call, repository stage,
   commit, or push was used.
+
+## 2026-07-18 — Synthetic Obsidian candidate review loop
+
+- Re-reviewed and adopted a five-file public draft left by an interrupted
+  duplicate task in the shared checkout, then continued only in this Public
+  Build Lane. The mixed provenance was kept explicit; no pre-existing hunk was
+  silently attributed to this task.
+- Added deterministic `ReviewSession`, hash-chained append-only
+  `CandidateReviewEvent`, and replayed effective states for discovered,
+  inspected, classified, selected, and rejected candidates. Inspection,
+  classification, and selection remain separate human actions. Optional
+  human-authored rationales are bounded to 500 characters, included in event
+  hashes, never inferred, and retained with every historical event.
+- Added the closed-vocabulary `reopen` correction: only selected or rejected
+  candidates may reopen to classified, retaining inspection and classification
+  while clearing the effective decision. A later selection or rejection is a
+  new append-only event and produces a new ledger hash.
+- Added a fail-closed `ParserConversationNoteLocator` and transcript-free
+  Obsidian Markdown projection. The V1.4 contract has no published
+  `conversation_id → relative_note_path` relation, so the public proof injects
+  an explicit relation for the official synthetic notes and never infers a
+  filename or scans note frontmatter.
+- Added a separate selected-candidate bridge to the existing deny-by-default
+  `CorpusApproval` and synthetic `FrozenEvidenceSlice` boundary. An immutable
+  `ReviewApprovalReceipt` explicitly binds each approval to its exact review
+  session and ledger hash; later corrections leave prior approvals, receipts,
+  and frozen slices unchanged. A lineage guard rejects direct
+  selected-conversation input to `WorkflowCandidate`; episodes, occurrences,
+  recurring patterns, and assessment remain mandatory.
+- Separated audit identity from the human display context: `ReviewSession`
+  serializes the DiscoveryRequest identity but neither the raw question nor a
+  standalone deterministic question fingerprint. The synthetic display
+  question or label is accepted only by the escaped in-memory Markdown renderer.
+  `pending` Obsidian edits are not yet synchronized;
+  `recorded` means a validated event is present in the ledger.
+- Verified 14 targeted review-loop tests and 151 complete public tests. The
+  anti-leak scanner inspected 276 repository files successfully; `pip check`
+  reported no broken requirements and `git diff --check` passed.
+- No private pack, private output, real title, real judgment, identity mapping,
+  vault access/write, Parser edit, provider, API, network call, stage, commit, or
+  push was used.

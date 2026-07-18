@@ -7,7 +7,7 @@
 | Conversation Pattern Forge | New Build Week code and artifacts | Yes |
 | MiniVault | Static convention reference | No |
 | Morpheiai | Static project-capsule reference | No |
-| Obsidian Vault | Durable knowledge and decisions | No |
+| Obsidian Vault | Intended human review surface and future durable decisions; CPF renders preview Markdown only and performs no write | No |
 | LLM Wiki V1/V2 | Method and future target reference | No |
 | WorkspaceIA | Routing and reprise reference | No |
 | Threadfield / codex-agents | Future RoutePacket compatibility | No |

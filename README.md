@@ -12,7 +12,7 @@ The third deterministic milestone compares eligible occurrences with versioned f
 
 The fourth milestone creates versioned `PatternAssessment` proposals with Pydantic validation and offline synthetic rules. Every assessment exposes its rule checks, supporting evidence IDs, input hash, uncertainties, and synthetic provenance. A `workflow` route remains a proposal only and does not create or approve a workflow.
 
-The implementation deliberately stops before WorkflowCandidate, human review state, skill eligibility/candidates, functional promotion, Action Preview, live or replay providers, or Streamlit. Schema examples for those later components validate contracts only and are not runtime results.
+The implementation deliberately stops before WorkflowCandidate, the later canonical `ReviewDecision`, skill eligibility/candidates, functional promotion, Action Preview, live or replay providers, or Streamlit. A separate synthetic Atlas-stage candidate review ledger is implemented; it does not approve workflows or replace downstream review. Schema examples for later components validate contracts only and are not runtime results.
 
 ## System boundaries
 
@@ -65,6 +65,35 @@ from the pack manifest, conversations, messages, and asset links. It never opens
 `20_Files`. Source IDs remain reader-internal; artifacts use deterministic CPF
 corpus IDs, which are explicitly **not** privacy pseudonyms. The older
 `parser-shaped-public/1.0.0` path remains a separate regression fixture.
+
+## Synthetic Obsidian review projection
+
+The public review-loop contract turns one immutable synthetic Atlas result into
+a deterministic `ReviewSession`, append-only human inspection, classification,
+selection/rejection, and explicit reopen events, derived effective state, and an
+Obsidian-compatible Markdown projection. Events may carry an optional bounded
+human rationale. The display question or review label is a renderer-only input:
+the audit ledger retains the DiscoveryRequest identity, not the raw text or a
+standalone question fingerprint. The projection
+links to existing Parser-owned synthetic notes and does not copy their
+transcripts or write to a vault.
+
+The pinned Parser V1.4 contract does not yet publish a stable
+`conversation_id → relative_note_path` relation. CPF therefore accepts only an
+explicit producer-supplied locator relation and never reconstructs filenames or
+scans note frontmatter. The public test uses a bounded relation for the two
+official synthetic notes; the missing producer relation remains an upstream
+contract gap.
+
+Candidate selection remains distinct from `CorpusApproval`. The synthetic bridge
+requires a separate approval with four deny-by-default permissions and emits an
+immutable `ReviewApprovalReceipt` binding the exact review session and ledger
+hash before creating a `FrozenEvidenceSlice`. A later reopen never mutates an
+existing approval lineage. It cannot create a `WorkflowCandidate` from a selected
+conversation; the canonical Core lineage through episodes, occurrences,
+patterns, and assessment remains mandatory. Pending Obsidian edits are not yet
+synchronized or recorded by CPF. See
+`docs/OBSIDIAN_REVIEW_LOOP.md` for the state machine and boundary details.
 
 ```bash
 python3.12 -m venv .venv
