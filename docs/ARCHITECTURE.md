@@ -40,7 +40,7 @@ readiness status.
 
 CPF additionally pins the complete public consumer bundle for
 `openai-obsidian-pack-v1.4` from Parsing commit
-`427e172a98d97bbb6670e31f0f36c6db123d0ba0` at contract-bundle version `1.0.1`.
+`21605d162220d4658b23de30077d52cd79237ffb` at contract-bundle version `1.0.2`.
 That producer checkpoint defines conversation-scoped message identity. The bundle is stored under
 `contracts/upstream/parser/` and verified from its original manifest SHA-256 and
 every declared file hash. Normal tests therefore require no access to a Parsing
@@ -104,12 +104,14 @@ renderer returns a string only and performs no vault write or reverse sync;
 future unvalidated Obsidian edits are `pending`, while only hash-chained ledger
 events are `recorded`.
 
-The pinned Parser V1.4 contract does not provide a record-level
-`conversation_id → relative_note_path` relation. CPF therefore exposes a
-fail-closed locator that accepts only an explicit producer-supplied relation and
-never infers filenames or scans Markdown frontmatter. The public integration
-test supplies a bounded mapping for the official synthetic notes; publishing the
-relation remains an upstream Parser contract task.
+Parser contract `1.0.2` provides the producer-owned record-level
+`conversation_id → relative_note_path` relation. The reader validates its
+`emitted`/`not_emitted` descriptor, exact conversation coverage, controlled
+POSIX paths, target type, uniqueness, and mutation state without scanning note
+frontmatter. CPF keeps source identities internal and exposes only a candidate
+ID plus controlled relative note path to the review projection. Markdown link
+encoding happens at the final renderer boundary; the future Obsidian writer must
+still supply the correct path base and synchronization behavior.
 
 Selection is not approval. A separate bridge creates `CorpusApproval` with four
 independent permissions and an immutable `ReviewApprovalReceipt` that explicitly

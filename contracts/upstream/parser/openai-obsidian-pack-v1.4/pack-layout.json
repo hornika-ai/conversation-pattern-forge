@@ -12,11 +12,20 @@
     "contract_status": "outside this readable-pack contract",
     "profile": "forensic"
   },
+  "navigation_artifacts": {
+    "conversation_note_locator": {
+      "evidence_fingerprint": "excluded",
+      "relative_path": "40_Views/conversation_note_locators.jsonl",
+      "state_when_markdown_disabled": "not_emitted",
+      "state_when_markdown_enabled": "emitted"
+    }
+  },
   "optional_files": [
     "00_Home.md",
     "10_Conversations/**",
     "20_Files/**",
     "30_Contexts/**",
+    "40_Views/conversation_note_locators.jsonl",
     "40_Views/**",
     "_logs/parse.log",
     "logs/parse.log"
@@ -110,6 +119,11 @@
       "path": "src/openai_export_obsidian/runner.py",
       "role": "readable pack writer",
       "symbol": "emit_readable_outputs"
+    },
+    {
+      "path": "src/openai_export_obsidian/conversation_note_locator.py",
+      "role": "conversation note locator writer",
+      "symbol": "write_conversation_note_locators"
     },
     {
       "path": "src/openai_export_obsidian/runner.py",

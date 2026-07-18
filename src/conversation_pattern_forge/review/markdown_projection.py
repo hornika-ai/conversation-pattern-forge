@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 from conversation_pattern_forge.atlas.candidates import ConversationCandidate
 from conversation_pattern_forge.review.candidate_review import (
     CandidateEffectiveReviewState,
     ReviewSession,
 )
-from conversation_pattern_forge.review.note_locator import CandidateNoteLink
+from conversation_pattern_forge.review.note_locator import (
+    CandidateNoteLink,
+    validate_relative_markdown_path,
+)
 
 
-MARKDOWN_PROJECTION_VERSION = "obsidian-candidate-review/1.0.0"
+MARKDOWN_PROJECTION_VERSION = "obsidian-candidate-review/1.1.0"
 DISPLAY_CONTEXT_MAX_CHARS = 300
 
 
@@ -48,6 +53,11 @@ def _is_namespaced_sha256(value: str) -> bool:
         and len(digest) == 64
         and all(character in "0123456789abcdef" for character in digest)
     )
+
+
+def encode_parser_note_link_target(relative_path: str) -> str:
+    """Encode a validated pack-relative path for a Markdown link destination."""
+    return quote(validate_relative_markdown_path(relative_path), safe="/-._~")
 
 
 def render_candidate_review_markdown(
@@ -115,7 +125,7 @@ def render_candidate_review_markdown(
                     f"`{_cell(candidate_id)}`",
                     f"{candidate.score:.6f}",
                     reasons,
-                    f"[[{_cell(link.relative_note_path)}|Open Parser note]]",
+                    f"[Open Parser note](<{encode_parser_note_link_target(link.relative_note_path)}>)",
                     classification,
                     _cell(rationale),
                     state.state.value,

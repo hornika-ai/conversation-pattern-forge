@@ -1,8 +1,11 @@
 {
-  "contract_bundle_version": "1.0.1",
-  "contract_manifest_sha256": "940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c",
+  "contract_bundle_version": "1.0.2",
+  "contract_manifest_sha256": "94e535b7a6255e531a2cde34bb42eb7c544efa6d0a4e404bbd815525016192bc",
+  "generated_from_source": true,
   "imported_for": "public consumer normalization tests",
   "pack_schema": "openai-obsidian-pack-v1.4",
-  "upstream_commit": "427e172a98d97bbb6670e31f0f36c6db123d0ba0",
+  "producer_reproducibility": "clean-commit-verified",
+  "provenance_status": "public-committed-upstream-contract",
+  "upstream_commit": "21605d162220d4658b23de30077d52cd79237ffb",
   "upstream_project": "Parsing"
 }

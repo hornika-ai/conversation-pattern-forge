@@ -97,6 +97,27 @@ def test_scanner_trusts_only_the_exact_pinned_contract_file_set(tmp_path):
     assert any("possible private Parser identifier" in error for error in errors)
 
 
+def test_scanner_rejects_stale_parser_contract_provenance_pin(tmp_path):
+    relative = Path("contracts/upstream/parser/openai-obsidian-pack-v1.4")
+    destination = tmp_path / relative
+    shutil.copytree(ROOT / relative, destination)
+    provenance_target = (
+        tmp_path / "contracts/upstream/parser/openai-obsidian-pack-v1.4.provenance.json"
+    )
+    provenance_target.parent.mkdir(parents=True, exist_ok=True)
+    provenance = json.loads(
+        (
+            ROOT
+            / "contracts/upstream/parser/openai-obsidian-pack-v1.4.provenance.json"
+        ).read_text(encoding="utf-8")
+    )
+    provenance["upstream_commit"] = "0" * 40
+    provenance_target.write_text(json.dumps(provenance), encoding="utf-8")
+
+    errors = SCANNER.scan_repository(tmp_path)
+    assert any("known private export filename" in error for error in errors)
+
+
 def test_gitignore_contains_deny_by_default_boundaries():
     rules = (ROOT / ".gitignore").read_text(encoding="utf-8")
     for expected in ("data/**", "parser_packs/**", "fixtures/private_opt_in/**", "providers/captures/private/**", "logs/**"):

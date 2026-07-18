@@ -25,8 +25,9 @@ skill, provider result, promotion plan, or external-system mutation.
    assessments, workflows, skills, and promotion.
 3. `CandidateEffectiveReviewState` is derived by replaying the verified event
    chain. It is never stored as an authoritative replacement for the events.
-4. `ParserConversationNoteLocator` consumes an explicit Parser-owned relation
-   and resolves only controlled relative paths below `10_Conversations/`.
+4. `ParserConversationNoteLocator` consumes the relation emitted by the pinned
+   Parser reader and resolves only controlled relative paths below
+   `10_Conversations/`.
 5. The Markdown projection contains candidate IDs, scores, reasons, relative
    Parser-note links, classifications, human rationales, effective states,
    decisions, audit hashes, and one explicit display-only question or review
@@ -85,26 +86,25 @@ present in the hash chain. This increment renders Markdown in memory only: it
 does not read edits back from Obsidian, synchronize a vault, or convert pending
 edits into recorded events.
 
-## Parser note-locator gap
+## Parser note-locator contract
 
-The pinned `openai-obsidian-pack-v1.4` contract publishes conversation IDs and
-includes synthetic Markdown notes in its example, but it does **not** publish a
-record-level `conversation_id → relative_note_path` relation. CPF must not derive
-filenames from dates or titles and must not scan Markdown frontmatter to become a
-second parser.
-
-The current locator therefore accepts only an explicit relation supplied at its
-boundary. The public vertical test injects a small producer-shaped relation for
-the two official synthetic notes. This proves consumer behavior but does not
-close the upstream contract gap. A future Parser task should publish a stable,
-validated relative-note locator relation without changing evidence ownership.
+The pinned `openai-obsidian-pack-v1.4` contract bundle `1.0.2` publishes a
+record-level `conversation_id → relative_note_path` relation at
+`40_Views/conversation_note_locators.jsonl`. CPF reads it through the V1.4
+reader; tests no longer inject a parallel mapping. Parser owns note emission and
+pairwise frontmatter validation. CPF does not derive filenames, scan frontmatter,
+rename notes, or become a second parser.
 
 The locator relation remains internal. Public review and audit objects contain
 only the candidate ID and controlled relative path; they do not serialize the
 source conversation identity or the relation mapping. Paths must be POSIX
 relative Markdown paths below `10_Conversations/`; absolute paths, traversal,
-normalization tricks, control characters, Markdown-link injection characters,
-duplicates, missing files, and symlinks fail closed.
+normalization tricks, control characters, duplicates, missing files, and
+symlinks fail closed. Producer-valid filesystem characters such as `[ ] | # ^`
+remain unchanged in `CandidateNoteLink`; the Markdown renderer percent-encodes
+them only in the final link destination. The future Obsidian writer is
+responsible for selecting the correct relative/vault path base and for
+synchronization, neither of which is implemented here.
 
 ## Canonical Core lineage
 

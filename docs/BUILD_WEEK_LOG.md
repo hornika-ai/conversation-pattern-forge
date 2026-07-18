@@ -256,3 +256,27 @@ Future entries must record user decisions, Codex contributions, real functionali
 - No private pack, private output, real title, real judgment, identity mapping,
   vault access/write, Parser edit, provider, API, network call, stage, commit, or
   push was used.
+
+## 2026-07-18 — Parser V1.4 producer-owned note locator
+
+- Imported the byte-identical public Parser contract bundle `1.0.2` from commit
+  `21605d162220d4658b23de30077d52cd79237ffb`, pinned manifest SHA-256
+  `94e535b7a6255e531a2cde34bb42eb7c544efa6d0a4e404bbd815525016192bc`.
+- Reader `parser-pack-v14-reader/1.3.0` validates the closed
+  `pack_manifest.navigation.conversation_note_locator` descriptor and official
+  `40_Views/conversation_note_locators.jsonl` relation. Emitted relations must
+  exactly cover conversations with unique controlled paths and plain targets;
+  `not_emitted` is explicit and fails closed at note resolution.
+- Removed the public review test's injected mapping. Candidate links now resolve
+  through the reader's producer-owned relation and normalized internal source
+  identity without serializing the source conversation ID or full mapping.
+- Projection `obsidian-candidate-review/1.1.0` percent-encodes link destinations
+  at the final Markdown boundary, preserving producer-valid `[ ] | # ^`
+  filename characters in the filesystem contract while preventing renderer
+  injection. No note content is opened or copied.
+- Verified 75 targeted reader/snapshot/vertical/review/privacy tests and 174
+  complete public tests. The anti-leak scanner inspected 278 repository files;
+  `pip check` and `git diff --check` passed.
+- No private pack, private output, real identity, Parser or vault write,
+  provider, network call, stage, commit, or push was used. Obsidian path-base
+  selection, writing, and synchronization remain unimplemented.

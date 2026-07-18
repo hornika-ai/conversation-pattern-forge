@@ -57,10 +57,206 @@ def test_official_synthetic_example_validates_read_only_and_normalizes(root_dir:
     assert len(raw.conversations) == 2
     assert len(raw.messages) == 4
     assert len(raw.asset_links) == 1
+    assert raw.conversation_note_locator.state == "emitted"
+    assert raw.conversation_note_locator.record_count == 2
+    assert len(raw.conversation_note_locators) == 2
     assert len(corpus.conversations) == 2
     assert corpus.message_count == 4
     assert corpus.asset_observation_count == 1
     assert all(item.source_class == "synthetic" for item in corpus.conversations)
+
+
+def test_note_locator_not_emitted_state_is_explicit(root_dir: Path, tmp_path: Path):
+    pack = _copy(root_dir, tmp_path)
+    locator = pack / "40_Views/conversation_note_locators.jsonl"
+    locator.unlink()
+    manifest_path = pack / "90_Evidence/pack_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["navigation"]["conversation_note_locator"] = {
+        "state": "not_emitted",
+        "relative_path": None,
+        "record_count": 0,
+    }
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    raw = read_parser_pack_v14(pack)
+    assert raw.conversation_note_locator.state == "not_emitted"
+    assert raw.conversation_note_locator.relative_path is None
+    assert raw.conversation_note_locator.record_count == 0
+    assert raw.conversation_note_locators == ()
+
+
+@pytest.mark.parametrize(
+    ("descriptor", "remove_locator", "pattern"),
+    [
+        (
+            {
+                "state": "emitted",
+                "relative_path": "40_Views/wrong.jsonl",
+                "record_count": 2,
+            },
+            False,
+            "invalid_locator_descriptor",
+        ),
+        (
+            {
+                "state": "not_emitted",
+                "relative_path": "40_Views/conversation_note_locators.jsonl",
+                "record_count": 0,
+            },
+            True,
+            "invalid_locator_descriptor",
+        ),
+        (
+            {"state": "not_emitted", "relative_path": None, "record_count": 0},
+            False,
+            "unexpected_locator_file",
+        ),
+    ],
+)
+def test_note_locator_descriptor_states_are_cross_checked(
+    root_dir: Path,
+    tmp_path: Path,
+    descriptor: dict,
+    remove_locator: bool,
+    pattern: str,
+):
+    pack = _copy(root_dir, tmp_path)
+    if remove_locator:
+        (pack / "40_Views/conversation_note_locators.jsonl").unlink()
+    manifest_path = pack / "90_Evidence/pack_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["navigation"]["conversation_note_locator"] = descriptor
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    _expect_failure(pack, pattern)
+
+
+def test_emitted_note_locator_file_must_be_plain_and_present(
+    root_dir: Path, tmp_path: Path
+):
+    missing = _copy(root_dir, tmp_path / "missing")
+    (missing / "40_Views/conversation_note_locators.jsonl").unlink()
+    _expect_failure(missing, "missing_required_file")
+
+    directory = _copy(root_dir, tmp_path / "directory")
+    locator = directory / "40_Views/conversation_note_locators.jsonl"
+    locator.unlink()
+    locator.mkdir()
+    _expect_failure(directory, "missing_required_file")
+
+    linked = _copy(root_dir, tmp_path / "linked")
+    locator = linked / "40_Views/conversation_note_locators.jsonl"
+    backup = linked / "40_Views/locator-records.txt"
+    locator.rename(backup)
+    locator.symlink_to(backup)
+    _expect_failure(linked, "missing_required_file")
+
+
+@pytest.mark.parametrize(
+    ("mutation", "pattern"),
+    [
+        ("missing", "locator_conversation_mismatch"),
+        ("extra", "locator_conversation_mismatch"),
+        ("duplicate_id", "duplicate_locator"),
+        ("duplicate_path", "duplicate_locator"),
+        ("count", "locator_count_mismatch"),
+    ],
+)
+def test_note_locator_records_are_exact_unique_and_counted(
+    root_dir: Path, tmp_path: Path, mutation: str, pattern: str
+):
+    pack = _copy(root_dir, tmp_path)
+    locator_path = pack / "40_Views/conversation_note_locators.jsonl"
+    records = read_jsonl(locator_path)
+    if mutation == "missing":
+        records.pop()
+    elif mutation == "extra":
+        records.append(
+            {
+                "conversation_id": "contract-conversation-unknown",
+                "relative_note_path": "10_Conversations/2000/01/unknown.md",
+            }
+        )
+    elif mutation == "duplicate_id":
+        records[1]["conversation_id"] = records[0]["conversation_id"]
+    elif mutation == "duplicate_path":
+        records[1]["relative_note_path"] = records[0]["relative_note_path"]
+    manifest_path = pack / "90_Evidence/pack_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if mutation in {"missing", "extra"}:
+        manifest["navigation"]["conversation_note_locator"]["record_count"] = len(records)
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    elif mutation == "count":
+        manifest["navigation"]["conversation_note_locator"]["record_count"] = 999
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    write_jsonl(locator_path, records)
+    _expect_failure(pack, pattern)
+
+
+@pytest.mark.parametrize(
+    "unsafe_path",
+    [
+        "/absolute/note.md",
+        "10_Conversations/../note.md",
+        "10_Conversations/./note.md",
+        "10_Conversations//note.md",
+        "10_Conversations\\note.md",
+        "10_Conversations/control\nheading.md",
+        "10_Conversations/note.txt",
+    ],
+)
+def test_note_locator_paths_fail_closed(root_dir: Path, tmp_path: Path, unsafe_path: str):
+    pack = _copy(root_dir, tmp_path)
+    locator_path = pack / "40_Views/conversation_note_locators.jsonl"
+    records = read_jsonl(locator_path)
+    records[0]["relative_note_path"] = unsafe_path
+    write_jsonl(locator_path, records)
+    _expect_failure(pack, "invalid_locator_path")
+
+
+def test_note_locator_record_envelope_is_closed(root_dir: Path, tmp_path: Path):
+    pack = _copy(root_dir, tmp_path)
+    locator_path = pack / "40_Views/conversation_note_locators.jsonl"
+    records = read_jsonl(locator_path)
+    records[0]["unexpected"] = "synthetic"
+    write_jsonl(locator_path, records)
+    _expect_failure(pack, "schema_validation")
+
+
+def test_producer_valid_special_characters_pass_locator_layer(
+    root_dir: Path, tmp_path: Path
+):
+    pack = _copy(root_dir, tmp_path)
+    baseline = read_parser_pack_v14(pack)
+    old_path = pack / "10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md"
+    relative = "10_Conversations/2000/01/2000-01-01 - C# [draft] | branch^note.md"
+    old_path.rename(pack.joinpath(*Path(relative).parts))
+    locator_path = pack / "40_Views/conversation_note_locators.jsonl"
+    records = read_jsonl(locator_path)
+    records[0]["relative_note_path"] = relative
+    write_jsonl(locator_path, records)
+
+    raw = read_parser_pack_v14(pack)
+    assert raw.conversation_note_locators[0].relative_note_path == relative
+    assert raw.source_hash == baseline.source_hash
+    assert raw.file_hashes == baseline.file_hashes
+
+
+def test_note_locator_target_directory_and_symlink_are_rejected(
+    root_dir: Path, tmp_path: Path
+):
+    directory_pack = _copy(root_dir, tmp_path / "directory")
+    note = directory_pack / "10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md"
+    note.unlink()
+    note.mkdir()
+    _expect_failure(directory_pack, "unsafe_locator_target")
+
+    symlink_pack = _copy(root_dir, tmp_path / "symlink")
+    note = symlink_pack / "10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md"
+    backup = note.with_name("synthetic-alpha-target.md")
+    note.rename(backup)
+    note.symlink_to(backup)
+    _expect_failure(symlink_pack, "unsafe_locator_target")
 
 
 @pytest.mark.parametrize(
@@ -455,6 +651,25 @@ def test_concurrent_mutation_is_detected(root_dir: Path, tmp_path: Path, monkeyp
         return records
 
     monkeypatch.setattr(reader_module, "_read_jsonl", mutate_after_first_read)
+    _expect_failure(pack, "source_changed")
+
+
+def test_concurrent_locator_mutation_is_detected(
+    root_dir: Path, tmp_path: Path, monkeypatch
+):
+    pack = _copy(root_dir, tmp_path)
+    original = reader_module._read_jsonl
+    mutated = False
+
+    def mutate_during_locator_read(path, *args, **kwargs):
+        nonlocal mutated
+        records = original(path, *args, **kwargs)
+        if path.name == "conversation_note_locators.jsonl" and not mutated:
+            path.write_text(path.read_text(encoding="utf-8") + " ", encoding="utf-8")
+            mutated = True
+        return records
+
+    monkeypatch.setattr(reader_module, "_read_jsonl", mutate_during_locator_read)
     _expect_failure(pack, "source_changed")
 
 

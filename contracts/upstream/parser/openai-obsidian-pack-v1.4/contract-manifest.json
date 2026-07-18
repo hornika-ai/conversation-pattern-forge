@@ -1,19 +1,21 @@
 {
-  "contract_bundle_version": "1.0.1",
+  "contract_bundle_version": "1.0.2",
   "contract_id": "openai-export-obsidian-parser-pack",
-  "contract_version": "1.0.1",
+  "contract_version": "1.0.2",
   "file_hashes": {
-    "README.md": "d7b7db2af84e882d4eab7cdb2efa06530f3d8ebcbc31ccae9d5c3dfea142c2e5",
+    "README.md": "30c4d80e2e6434d47d640350e4368fd04cc0dffa57455f94b4365c59532f6bf0",
     "asset-link-record.schema.json": "a255311b55e7a4935c1b12913586ff2a539c5092c0dd595f62c7511978aa3bf0",
+    "conversation-note-locator.schema.json": "ae4782bca485edfa2ef83ec803c51dbddedacdc36d3f5be2b47f500e8b87222f",
     "conversation-record.schema.json": "a8001a3eedbd6fd318dacca6b7d575f996dec75484d58ab4fa3db37a3e71a2eb",
-    "field-provenance.md": "debc9716fb68e1a26e238896e4c0a0f0938517ca25f6d2f9c437b59563b03ea4",
-    "invariants.md": "a6b67372dac0daa07e326136e8876184b9fcda2a05cadacbfbb4830d21d346b0",
+    "field-provenance.md": "2c48dd00303a86ff74c1fc5f3f82a547bae37eaed76eae112cf19cd8b2be077d",
+    "invariants.md": "4963cf919d99c78798873034c20e5234636fbf59041eb3da009db03585cde0da",
     "message-record.schema.json": "c9fe3234e257ef4c040afef966853d434af34ae9bf90389701dd21488961fdd1",
-    "pack-layout.json": "766e73ab80567f8fcd9fb8f39b6c16c419d0d2c9fb39eba586c3dcb50956d982",
-    "pack-manifest.schema.json": "da1d34ee5e8ad7579ae5845d325d705707ed6a822df22d6fb00347ae24156b2c",
+    "pack-layout.json": "39a0263e8b5e25ff173a13bbefe4c1fc8876f3549ae9f689d99775abbc7118bc",
+    "pack-manifest.schema.json": "ff7f2cadbc9677282d97c31d8e45ea798ab33dc8c102f6458b89e5c2a3b535db",
     "synthetic-example/pack/00_Home.md": "46930dace96bfeed2ebb3a2d777a298e54d6d585fb755e99a0675e12d33943e4",
     "synthetic-example/pack/10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md": "385d4788e4776cf9127832666f88663d72a2bb55726484e9663ce6a2fb016598",
     "synthetic-example/pack/10_Conversations/2000/01/2000-01-01 - Synthetic beta.md": "db36b6de3bd0afbca6194fe54b0dc01999a2f3591b0fce2eae43cd0d711aad97",
+    "synthetic-example/pack/40_Views/conversation_note_locators.jsonl": "a12812971634a4f05642d56a5190f112cbc711bd0ee9bbb24a191fa696c1ea71",
     "synthetic-example/pack/90_Evidence/asset_links.jsonl": "861d35cd167c6270cb443a57fbb6142cc6c527a94471b14850545480dad48cdc",
     "synthetic-example/pack/90_Evidence/asset_resolution_comparisons.jsonl": "7d4f2cc2ef9dfeecda3a20f10f5540a32bfb6eb3712667b7490ce38a3302db09",
     "synthetic-example/pack/90_Evidence/asset_resolution_migration_summary.json": "01b23783c4c0f0b6d3856c1bb518c36fb364e8ffa32277355b633c3eb8701ca0",
@@ -55,7 +57,7 @@
     "synthetic-example/pack/90_Evidence/logical_entity_unmaterialized_events.jsonl": "2cbd185707cf5a0bdc84415fb358426a5569a12de587fb099fd83911076eb11d",
     "synthetic-example/pack/90_Evidence/message_sources.jsonl": "8ce841e0c01b63a947031fb178dd178f249017887b99e5e34a900ffafa600b15",
     "synthetic-example/pack/90_Evidence/messages.jsonl": "4cf10e98896bf2651da892f6f9a48ef29ac4da6b961b6a6682862f2ac212dae6",
-    "synthetic-example/pack/90_Evidence/pack_manifest.json": "e8025140e8fbbf5daba4d66dadf3203e41987f53ac127e259e0a088a2a9bc8c4",
+    "synthetic-example/pack/90_Evidence/pack_manifest.json": "f7a6ae663470a7140ede84b1e2eb02f08dad9f6ef0b1f01f119d02fd3d58eaca",
     "synthetic-example/pack/90_Evidence/parse_audit.json": "7f757cebfaaeb521134147c3960dc1b2b7a99b2778c87f2e787aafe223f0e4a2",
     "synthetic-example/pack/90_Evidence/payload_disposition_summary.json": "1f593d5a5879eef94b28b045d5626955f50ec9bb07c9456ae6d1291f07506165",
     "synthetic-example/pack/90_Evidence/payload_dispositions.jsonl": "0bf7a575a499d12e2c837f4c42ff2b06ae9c5fad80c70ec1956174d05b2e9d72",
@@ -86,6 +88,7 @@
     "10_Conversations/**",
     "20_Files/**",
     "30_Contexts/**",
+    "40_Views/conversation_note_locators.jsonl",
     "40_Views/**",
     "_logs/parse.log",
     "logs/parse.log"
@@ -158,6 +161,7 @@
   ],
   "schema_files": [
     "asset-link-record.schema.json",
+    "conversation-note-locator.schema.json",
     "conversation-record.schema.json",
     "message-record.schema.json",
     "pack-manifest.schema.json"
@@ -182,6 +186,11 @@
       "path": "src/openai_export_obsidian/runner.py",
       "role": "readable pack writer",
       "symbol": "emit_readable_outputs"
+    },
+    {
+      "path": "src/openai_export_obsidian/conversation_note_locator.py",
+      "role": "conversation note locator writer",
+      "symbol": "write_conversation_note_locators"
     },
     {
       "path": "src/openai_export_obsidian/runner.py",

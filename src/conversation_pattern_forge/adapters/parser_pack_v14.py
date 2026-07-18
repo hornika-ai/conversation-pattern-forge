@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import stat
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from conversation_pattern_forge.adapters.schema_guard import (
@@ -21,12 +22,13 @@ from conversation_pattern_forge.serialization import canonical_hash
 
 
 PACK_SCHEMA = "openai-obsidian-pack-v1.4"
-CONTRACT_BUNDLE_VERSION = "1.0.1"
+CONTRACT_BUNDLE_VERSION = "1.0.2"
 CONTRACT_MANIFEST_SHA256 = (
-    "940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c"
+    "94e535b7a6255e531a2cde34bb42eb7c544efa6d0a4e404bbd815525016192bc"
 )
-UPSTREAM_COMMIT = "427e172a98d97bbb6670e31f0f36c6db123d0ba0"
-ADAPTER_VERSION = "parser-pack-v14-reader/1.2.0"
+UPSTREAM_COMMIT = "21605d162220d4658b23de30077d52cd79237ffb"
+ADAPTER_VERSION = "parser-pack-v14-reader/1.3.0"
+CONVERSATION_NOTE_LOCATOR_PATH = "40_Views/conversation_note_locators.jsonl"
 
 
 class ParserPackV14Error(ValueError):
@@ -109,6 +111,20 @@ class ParserPackManifestV14:
 
 
 @dataclass(frozen=True, slots=True)
+class ParserNavigationArtifactV14:
+    state: str
+    relative_path: str | None
+    record_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class ParserConversationNoteLocatorRecordV14:
+    conversation_id: str
+    relative_note_path: str
+    raw: dict[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
 class ParserConversationRecordV14:
     conversation_id: str
     created_at: str | None
@@ -158,6 +174,8 @@ class ParserPackV14Raw:
     conversations: tuple[ParserConversationRecordV14, ...]
     messages: tuple[ParserMessageRecordV14, ...]
     asset_links: tuple[ParserAssetLinkRecordV14, ...]
+    conversation_note_locator: ParserNavigationArtifactV14
+    conversation_note_locators: tuple[ParserConversationNoteLocatorRecordV14, ...]
     source_hash: str
     file_hashes: dict[str, str]
 
@@ -170,8 +188,57 @@ def _plain_required_file(root: Path, relative: str) -> Path:
 
 
 def _file_state(path: Path) -> tuple[str, int, int, int]:
-    stat = path.stat()
-    return (_sha256_file(path), stat.st_ino, stat.st_size, stat.st_mtime_ns)
+    value = path.stat()
+    return (_sha256_file(path), value.st_ino, value.st_size, value.st_mtime_ns)
+
+
+def _metadata_state(path: Path) -> tuple[int, int, int]:
+    value = path.stat()
+    return (value.st_ino, value.st_size, value.st_mtime_ns)
+
+
+def validate_conversation_note_relative_path(value: str) -> str:
+    """Validate a Parser-owned POSIX path without applying Markdown rules."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or "\\" in value
+        or any(ord(character) < 32 or ord(character) == 127 for character in value)
+    ):
+        raise _fail(
+            "invalid_locator_path",
+            "conversation note path is not controlled POSIX text",
+        )
+    parts = value.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        raise _fail(
+            "invalid_locator_path",
+            "conversation note path contains an unsafe segment",
+        )
+    path = PurePosixPath(value)
+    if path.is_absolute() or not path.parts or path.parts[0] != "10_Conversations":
+        raise _fail(
+            "invalid_locator_path",
+            "conversation note path must stay below 10_Conversations",
+        )
+    if path.suffix.lower() != ".md":
+        raise _fail("invalid_locator_path", "conversation note path must target Markdown")
+    return path.as_posix()
+
+
+def _plain_note_target(root: Path, relative: str) -> Path:
+    current = root
+    for part in PurePosixPath(relative).parts:
+        current = current / part
+        if current.is_symlink():
+            raise _fail("unsafe_locator_target", "conversation note path crosses a symlink")
+    try:
+        mode = current.stat().st_mode
+    except OSError as error:
+        raise _fail("missing_locator_target", "conversation note target is unavailable") from error
+    if not stat.S_ISREG(mode):
+        raise _fail("unsafe_locator_target", "conversation note target must be a plain file")
+    return current
 
 
 def _validate_record(record: dict[str, Any], schema: dict[str, Any], *, label: str) -> None:
@@ -263,6 +330,14 @@ def _as_asset(value: dict[str, Any]) -> ParserAssetLinkRecordV14:
     )
 
 
+def _as_locator(value: dict[str, Any]) -> ParserConversationNoteLocatorRecordV14:
+    return ParserConversationNoteLocatorRecordV14(
+        conversation_id=value["conversation_id"],
+        relative_note_path=value["relative_note_path"],
+        raw=value,
+    )
+
+
 def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
     """Read a V1.4 pack fail-closed, using only its required evidence files."""
     verify_contract_snapshot()
@@ -337,6 +412,66 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
     if len(conversation_ids) != len(set(conversation_ids)):
         raise _fail("duplicate_id", "conversation_id must be unique")
     known_conversations = set(conversation_ids)
+
+    navigation_value = manifest_value["navigation"]["conversation_note_locator"]
+    navigation = ParserNavigationArtifactV14(
+        state=navigation_value["state"],
+        relative_path=navigation_value["relative_path"],
+        record_count=navigation_value["record_count"],
+    )
+    canonical_locator = root / CONVERSATION_NOTE_LOCATOR_PATH
+    locator_records: tuple[ParserConversationNoteLocatorRecordV14, ...]
+    locator_target_states: dict[str, tuple[int, int, int]] = {}
+    if navigation.state == "emitted":
+        if navigation.relative_path != CONVERSATION_NOTE_LOCATOR_PATH:
+            raise _fail(
+                "invalid_locator_descriptor",
+                "emitted locator path differs from contract",
+            )
+        locator_path = _plain_required_file(root, CONVERSATION_NOTE_LOCATOR_PATH)
+        before[CONVERSATION_NOTE_LOCATOR_PATH] = _file_state(locator_path)
+        locator_values = _read_jsonl(
+            locator_path,
+            _schema(contract_root, "conversation-note-locator.schema.json"),
+            label="conversation_note_locators.jsonl",
+        )
+        locator_records = tuple(_as_locator(value) for value in locator_values)
+        locator_ids = [item.conversation_id for item in locator_records]
+        if len(locator_ids) != len(set(locator_ids)):
+            raise _fail(
+                "duplicate_locator",
+                "locator conversation identities must be unique",
+            )
+        locator_paths = [
+            validate_conversation_note_relative_path(item.relative_note_path)
+            for item in locator_records
+        ]
+        if len(locator_paths) != len(set(locator_paths)):
+            raise _fail("duplicate_locator", "locator note paths must be unique")
+        if navigation.record_count != len(locator_records):
+            raise _fail(
+                "locator_count_mismatch",
+                "locator descriptor count differs from records",
+            )
+        if set(locator_ids) != known_conversations:
+            raise _fail(
+                "locator_conversation_mismatch",
+                "locator records must exactly cover conversations",
+            )
+        for relative_path in locator_paths:
+            target = _plain_note_target(root, relative_path)
+            locator_target_states[relative_path] = _metadata_state(target)
+    elif navigation.state == "not_emitted":
+        if navigation.relative_path is not None or navigation.record_count != 0:
+            raise _fail(
+                "invalid_locator_descriptor",
+                "not-emitted locator descriptor is inconsistent",
+            )
+        if canonical_locator.exists() or canonical_locator.is_symlink():
+            raise _fail("unexpected_locator_file", "not-emitted locator file must be absent")
+        locator_records = ()
+    else:  # The closed schema should reject this first; retain a local fail-closed guard.
+        raise _fail("invalid_locator_descriptor", "locator state is unsupported")
     message_keys = [
         (item.conversation_id, item.message_id)
         for item in messages
@@ -384,12 +519,26 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
             raise _fail("count_mismatch", "conversation file_reference_count differs from assets")
 
     after = {relative: _file_state(path) for relative, path in required_paths.items()}
+    if navigation.state == "emitted":
+        after[CONVERSATION_NOTE_LOCATOR_PATH] = _file_state(
+            root / CONVERSATION_NOTE_LOCATOR_PATH
+        )
     if before != after:
         raise _fail("source_changed", "pack changed while it was being read")
+    if locator_target_states != {
+        relative: _metadata_state(root.joinpath(*PurePosixPath(relative).parts))
+        for relative in locator_target_states
+    }:
+        raise _fail(
+            "source_changed",
+            "conversation note targets changed while the pack was read",
+        )
 
+    evidence_manifest = dict(manifest.raw)
+    evidence_manifest.pop("navigation", None)
     semantic_payload = {
         "schema_version": manifest.schema_version,
-        "manifest": manifest.raw,
+        "manifest": evidence_manifest,
         "conversations": sorted(conversation_values, key=lambda item: item["conversation_id"]),
         "messages": sorted(
             message_values, key=lambda item: (item["conversation_id"], item["node_id"])
@@ -402,6 +551,11 @@ def read_parser_pack_v14(pack_directory: Path) -> ParserPackV14Raw:
         conversations=conversations,
         messages=messages,
         asset_links=assets,
+        conversation_note_locator=navigation,
+        conversation_note_locators=locator_records,
         source_hash=canonical_hash(semantic_payload),
-        file_hashes={relative: f"sha256:{state[0]}" for relative, state in sorted(before.items())},
+        file_hashes={
+            relative: f"sha256:{before[relative][0]}"
+            for relative in sorted(required_paths)
+        },
     )

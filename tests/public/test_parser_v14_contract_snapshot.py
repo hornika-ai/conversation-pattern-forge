@@ -16,8 +16,8 @@ def test_pinned_snapshot_manifest_and_every_declared_hash_are_integral(root_dir:
     manifest_path = snapshot / "contract-manifest.json"
     assert hashlib.sha256(manifest_path.read_bytes()).hexdigest() == CONTRACT_MANIFEST_SHA256
     manifest = verify_contract_snapshot(snapshot)
-    assert manifest["contract_version"] == "1.0.1"
-    assert manifest["contract_bundle_version"] == "1.0.1"
+    assert manifest["contract_version"] == "1.0.2"
+    assert manifest["contract_bundle_version"] == "1.0.2"
     assert manifest["pack_schema"] == "openai-obsidian-pack-v1.4"
     assert manifest["generated_from_source"] is True
     layout = json.loads((snapshot / "pack-layout.json").read_text(encoding="utf-8"))
@@ -37,10 +37,13 @@ def test_snapshot_provenance_anchors_byte_identical_upstream_bundle(
         )
     )
     assert provenance == {
-        "contract_bundle_version": "1.0.1",
+        "contract_bundle_version": "1.0.2",
         "contract_manifest_sha256": CONTRACT_MANIFEST_SHA256,
+        "generated_from_source": True,
         "imported_for": "public consumer normalization tests",
         "pack_schema": "openai-obsidian-pack-v1.4",
+        "producer_reproducibility": "clean-commit-verified",
+        "provenance_status": "public-committed-upstream-contract",
         "upstream_commit": UPSTREAM_COMMIT,
         "upstream_project": "Parsing",
     }
@@ -63,6 +66,8 @@ def test_official_navigation_and_conversation_notes_are_manifest_declared(root_d
         "synthetic-example/pack/00_Home.md",
         "synthetic-example/pack/10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md",
         "synthetic-example/pack/10_Conversations/2000/01/2000-01-01 - Synthetic beta.md",
+        "synthetic-example/pack/40_Views/conversation_note_locators.jsonl",
+        "conversation-note-locator.schema.json",
     }
     assert expected.issubset(manifest["file_hashes"])
     assert all((snapshot / relative).is_file() for relative in expected)

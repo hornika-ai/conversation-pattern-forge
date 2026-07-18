@@ -5,16 +5,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
-from typing import Mapping
 
+from conversation_pattern_forge.adapters.parser_pack_v14 import (
+    ParserPackV14Raw,
+    validate_conversation_note_relative_path,
+)
 from conversation_pattern_forge.atlas.candidates import ConversationCandidate
 from conversation_pattern_forge.corpus.models import CorpusPack
 
 
-LOCATOR_CONTRACT_STATUS = "upstream_relation_required"
-UPSTREAM_CONTRACT_GAP = (
-    "openai-obsidian-pack-v1.4 does not publish a conversation_id-to-relative-note-path relation"
-)
+LOCATOR_CONTRACT_STATUS = "producer_relation_available"
+LOCATOR_VERSION = "parser-conversation-note-locator/1.0.0"
 
 
 class ParserNoteLocationError(LookupError):
@@ -22,26 +23,7 @@ class ParserNoteLocationError(LookupError):
 
 
 def validate_relative_markdown_path(value: str) -> str:
-    if (
-        not isinstance(value, str)
-        or not value
-        or "\\" in value
-        or ":" in value
-        or any(ord(character) < 32 for character in value)
-        or any(character in value for character in "[]|#")
-    ):
-        raise ValueError("Parser note location must be a controlled POSIX relative path")
-    raw_parts = value.split("/")
-    if any(part in ("", ".", "..") for part in raw_parts):
-        raise ValueError("Parser note location must not traverse or normalize directories")
-    path = PurePosixPath(value)
-    if path.is_absolute():
-        raise ValueError("Parser note location must not be absolute or traverse directories")
-    if not path.parts or path.parts[0] != "10_Conversations":
-        raise ValueError("Parser note location must remain under 10_Conversations")
-    if path.suffix.lower() != ".md":
-        raise ValueError("Parser note location must identify a Markdown note")
-    return path.as_posix()
+    return validate_conversation_note_relative_path(value)
 
 
 class ParserConversationNoteLocator:
@@ -49,16 +31,22 @@ class ParserConversationNoteLocator:
 
     __slots__ = ("_locations",)
 
-    def __init__(self, locations: Mapping[str, str]) -> None:
-        if not locations:
-            raise ValueError("Parser note locator requires an explicit relation")
-        normalized: dict[str, str] = {}
-        for source_conversation_id, relative_path in locations.items():
-            if not isinstance(source_conversation_id, str) or not source_conversation_id:
-                raise ValueError("Parser note locator source identity must be non-empty")
-            normalized[source_conversation_id] = validate_relative_markdown_path(relative_path)
-        if len(set(normalized.values())) != len(normalized):
-            raise ValueError("Parser note locator paths must be unique")
+    def __init__(self, raw_pack: ParserPackV14Raw) -> None:
+        descriptor = raw_pack.conversation_note_locator
+        if descriptor.state != "emitted":
+            raise ParserNoteLocationError(
+                "parser_note_locator:not_emitted:producer did not emit note locations"
+            )
+        normalized = {
+            item.conversation_id: validate_relative_markdown_path(
+                item.relative_note_path
+            )
+            for item in raw_pack.conversation_note_locators
+        }
+        if not normalized:
+            raise ParserNoteLocationError(
+                "parser_note_locator:empty:producer relation contains no records"
+            )
         self._locations = MappingProxyType(normalized)
 
     def resolve(self, source_conversation_id: str) -> str:
@@ -66,7 +54,7 @@ class ParserConversationNoteLocator:
             return self._locations[source_conversation_id]
         except KeyError as error:
             raise ParserNoteLocationError(
-                "Parser-owned conversation note relation is missing for this candidate"
+                "parser_note_locator:unknown_conversation:no note location for candidate"
             ) from error
 
     def resolve_existing(self, source_conversation_id: str, *, pack_root: Path) -> str:

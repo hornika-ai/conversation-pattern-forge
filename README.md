@@ -44,10 +44,11 @@ it does not claim exact Parser V5 compatibility or real anonymization.
 
 The same bounded runner also consumes the pinned public Parsing contract
 `openai-obsidian-pack-v1.4` through a dedicated reader and normalization layer.
-The byte-identical contract-bundle V1.0.1 is pinned to Parsing commit
-`427e172a98d97bbb6670e31f0f36c6db123d0ba0`, which defines the
-conversation-scoped message-identity contract; `00_Home.md` is treated only as optional
-navigation and never contributes to evidence or Atlas hashes.
+The byte-identical contract-bundle V1.0.2 is pinned to Parsing commit
+`21605d162220d4658b23de30077d52cd79237ffb`. It retains the
+conversation-scoped message-identity contract and adds the producer-owned
+`conversation_id → relative_note_path` locator relation; `00_Home.md` and the
+locator remain navigation-only and never contribute to evidence or Atlas hashes.
 The checked-in upstream synthetic example is sufficient for a contract smoke
 test:
 
@@ -60,9 +61,10 @@ PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.public_vertical_sl
   --output /private/tmp/cpf-parser-v14-alpha
 ```
 
-This path validates the complete `90_Evidence` file set but reads records only
-from the pack manifest, conversations, messages, and asset links. It never opens
-`20_Files`. Source IDs remain reader-internal; artifacts use deterministic CPF
+This path validates the complete `90_Evidence` file set and reads records only
+from the pack manifest, conversations, messages, asset links, and the declared
+conversation-note locator. It never opens `20_Files` or note contents. Source
+IDs remain reader-internal; artifacts use deterministic CPF
 corpus IDs, which are explicitly **not** privacy pseudonyms. The older
 `parser-shaped-public/1.0.0` path remains a separate regression fixture.
 
@@ -78,12 +80,12 @@ standalone question fingerprint. The projection
 links to existing Parser-owned synthetic notes and does not copy their
 transcripts or write to a vault.
 
-The pinned Parser V1.4 contract does not yet publish a stable
-`conversation_id → relative_note_path` relation. CPF therefore accepts only an
-explicit producer-supplied locator relation and never reconstructs filenames or
-scans note frontmatter. The public test uses a bounded relation for the two
-official synthetic notes; the missing producer relation remains an upstream
-contract gap.
+The pinned Parser V1.4 contract publishes the stable producer-owned
+`conversation_id → relative_note_path` relation under `40_Views`. CPF consumes
+that relation internally and never reconstructs filenames or scans note
+frontmatter. Source conversation identities and the full relation remain absent
+from review/audit serialization. Renderer-reserved filename characters are
+percent-encoded only when the in-memory Markdown link is produced.
 
 Candidate selection remains distinct from `CorpusApproval`. The synthetic bridge
 requires a separate approval with four deny-by-default permissions and emits an

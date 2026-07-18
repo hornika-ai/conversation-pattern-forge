@@ -76,6 +76,43 @@
         "readable_compact"
       ]
     },
+    "navigation": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "conversation_note_locator": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "record_count": {
+              "type": "integer"
+            },
+            "relative_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "enum": [
+                "emitted",
+                "not_emitted"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "relative_path",
+            "record_count"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "conversation_note_locator"
+      ],
+      "type": "object"
+    },
     "schema_version": {
       "const": "openai-obsidian-pack-v1.4"
     },
@@ -98,6 +135,7 @@
     "emit_bases",
     "emit_dataview",
     "update_existing_pack",
+    "navigation",
     "filters",
     "counts"
   ],

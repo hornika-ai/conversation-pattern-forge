@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import replace
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
@@ -17,6 +19,7 @@ from conversation_pattern_forge.public_vertical_slice import (
     PARSER_V14_FORMAT,
     execute_public_vertical_slice,
 )
+from conversation_pattern_forge.adapters.parser_pack_v14 import read_parser_pack_v14
 from conversation_pattern_forge.review.candidate_review import (
     CandidateDecisionState,
     CandidateReviewLedger,
@@ -26,6 +29,7 @@ from conversation_pattern_forge.review.candidate_review import (
     ReviewSession,
 )
 from conversation_pattern_forge.review.markdown_projection import (
+    encode_parser_note_link_target,
     render_candidate_review_markdown,
 )
 from conversation_pattern_forge.review.note_locator import (
@@ -35,7 +39,7 @@ from conversation_pattern_forge.review.note_locator import (
     resolve_candidate_note,
     validate_relative_markdown_path,
 )
-from tests.public.parser_v14_fixture import build_extended_pack
+from tests.public.parser_v14_fixture import build_extended_pack, read_jsonl, write_jsonl
 
 
 QUESTION = "alpha motion draft prompt deliver output"
@@ -44,12 +48,6 @@ DISPLAY_LABEL = "Synthetic alpha review | [[not-a-link]] <not-html>"
 CREATED_AT = "2026-07-18T10:00:00Z"
 ALPHA_NOTE = "10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md"
 BETA_NOTE = "10_Conversations/2000/01/2000-01-01 - Synthetic beta.md"
-SYNTHETIC_PRODUCER_RELATION = {
-    "contract-conversation-alpha": ALPHA_NOTE,
-    "contract-conversation-beta": BETA_NOTE,
-}
-
-
 def _execute(root_dir: Path, destination: Path):
     pack = build_extended_pack(root_dir, destination)
     result = execute_public_vertical_slice(
@@ -66,6 +64,10 @@ def _execute(root_dir: Path, destination: Path):
         created_at=CREATED_AT,
     )
     return pack, result, session
+
+
+def _reader_locator(pack_root: Path) -> ParserConversationNoteLocator:
+    return ParserConversationNoteLocator(read_parser_pack_v14(pack_root))
 
 
 def _tree_hashes(root: Path) -> dict[str, str]:
@@ -368,8 +370,7 @@ def test_terminal_decisions_require_append_only_reopen_before_correction(
         "10_Conversations//note.md",
         "10_Conversations/note.txt",
         "10_Conversations\\note.md",
-        "10_Conversations/[note].md",
-        "10_Conversations/note#section.md",
+        "10_Conversations/control\nheading.md",
     ),
 )
 def test_note_locator_rejects_uncontrolled_paths(value: str):
@@ -377,7 +378,7 @@ def test_note_locator_rejects_uncontrolled_paths(value: str):
         validate_relative_markdown_path(value)
 
 
-def test_parser_v14_contract_has_no_published_note_locator_relation(root_dir: Path):
+def test_parser_v14_contract_publishes_official_note_locator_relation(root_dir: Path):
     contract = root_dir / "contracts/upstream/parser/openai-obsidian-pack-v1.4"
     conversation_schema = json.loads(
         (contract / "conversation-record.schema.json").read_text(encoding="utf-8")
@@ -387,7 +388,37 @@ def test_parser_v14_contract_has_no_published_note_locator_relation(root_dir: Pa
     ).read_text(encoding="utf-8")
     assert "relative_note_path" not in conversation_schema["properties"]
     assert "relative_note_path" not in conversation_rows
-    assert LOCATOR_CONTRACT_STATUS == "upstream_relation_required"
+    raw = read_parser_pack_v14(
+        contract / "synthetic-example/pack"
+    )
+    assert raw.conversation_note_locator.state == "emitted"
+    assert raw.conversation_note_locator.relative_path == (
+        "40_Views/conversation_note_locators.jsonl"
+    )
+    assert raw.conversation_note_locator.record_count == 2
+    assert tuple(item.relative_note_path for item in raw.conversation_note_locators) == (
+        ALPHA_NOTE,
+        BETA_NOTE,
+    )
+    assert LOCATOR_CONTRACT_STATUS == "producer_relation_available"
+
+
+def test_not_emitted_locator_resolution_fails_with_explicit_state(
+    root_dir: Path, tmp_path: Path
+):
+    pack = build_extended_pack(root_dir, tmp_path / "not-emitted")
+    (pack / "40_Views/conversation_note_locators.jsonl").unlink()
+    manifest_path = pack / "90_Evidence/pack_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["navigation"]["conversation_note_locator"] = {
+        "state": "not_emitted",
+        "relative_path": None,
+        "record_count": 0,
+    }
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    raw = read_parser_pack_v14(pack)
+    with pytest.raises(ParserNoteLocationError, match="not_emitted"):
+        ParserConversationNoteLocator(raw)
 
 
 def test_synthetic_note_resolution_and_markdown_projection_are_bounded(
@@ -395,7 +426,7 @@ def test_synthetic_note_resolution_and_markdown_projection_are_bounded(
 ):
     pack_root, result, session = _execute(root_dir, tmp_path / "projection")
     before = _tree_hashes(pack_root)
-    locator = ParserConversationNoteLocator(SYNTHETIC_PRODUCER_RELATION)
+    locator = _reader_locator(pack_root)
     links = tuple(
         resolve_candidate_note(
             candidate,
@@ -405,8 +436,16 @@ def test_synthetic_note_resolution_and_markdown_projection_are_bounded(
         )
         for candidate in result.candidates
     )
-    with pytest.raises(ParserNoteLocationError, match="relation is missing"):
+    with pytest.raises(ParserNoteLocationError, match="unknown_conversation"):
         locator.resolve("contract-conversation-unknown")
+
+    untouched = CandidateReviewLedger(session=session)
+    untouched_serialized = untouched.to_dict()
+    assert all(
+        state.state is EffectiveCandidateState.DISCOVERED
+        for state in untouched.effective_states()
+    )
+    assert untouched.to_dict() == untouched_serialized
 
     ledger = _selected_ledger(session, session.ordered_candidate_ids[0])
     first = render_candidate_review_markdown(
@@ -426,8 +465,8 @@ def test_synthetic_note_resolution_and_markdown_projection_are_bounded(
         display_question=QUESTION,
     )
     assert first == second
-    assert "[[10_Conversations/" in first
-    assert "|Open Parser note]]" in first
+    assert "[Open Parser note](<10_Conversations/" in first
+    assert "%20-%20Synthetic%20alpha.md>)" in first
     assert str(pack_root) not in first
     assert f"Review question: {QUESTION}" in first
     assert "Selected for a separate local-analysis approval decision." in first
@@ -472,6 +511,66 @@ def test_synthetic_note_resolution_and_markdown_projection_are_bounded(
             if message.source_identity is not None:
                 assert message.source_identity.node_id not in first
     assert _tree_hashes(pack_root) == before
+
+
+def test_special_character_note_path_is_encoded_only_at_markdown_boundary(
+    root_dir: Path, tmp_path: Path
+):
+    pack_root = build_extended_pack(root_dir, tmp_path / "special-path")
+    old_relative = ALPHA_NOTE
+    special_relative = (
+        "10_Conversations/2000/01/2000-01-01 - C# [draft] | branch^note.md"
+    )
+    pack_root.joinpath(*Path(old_relative).parts).rename(
+        pack_root.joinpath(*Path(special_relative).parts)
+    )
+    locator_path = pack_root / "40_Views/conversation_note_locators.jsonl"
+    records = read_jsonl(locator_path)
+    records[0]["relative_note_path"] = special_relative
+    write_jsonl(locator_path, records)
+
+    result = execute_public_vertical_slice(
+        pack_root,
+        QUESTION,
+        repository_root=root_dir,
+        pack_format=PARSER_V14_FORMAT,
+    )
+    session = ReviewSession.create(
+        scan_run_id=result.scan_run.scan_run_id,
+        scan_result_hash=result.scan_run.result_hash,
+        discovery_request_id=result.request.request_id,
+        ordered_candidate_ids=tuple(item.candidate_id for item in result.candidates),
+        created_at=CREATED_AT,
+    )
+    locator = _reader_locator(pack_root)
+    links = tuple(
+        resolve_candidate_note(candidate, result.pack, locator, pack_root=pack_root)
+        for candidate in result.candidates
+    )
+    special_link = next(
+        link for link in links if link.relative_note_path == special_relative
+    )
+    assert special_link.relative_note_path == special_relative
+    encoded = encode_parser_note_link_target(special_relative)
+    assert unquote(encoded) == special_relative
+    assert all(character not in encoded for character in " []|#^")
+
+    ledger = _selected_ledger(session, session.ordered_candidate_ids[0])
+    markdown = render_candidate_review_markdown(
+        session,
+        result.candidates,
+        ledger.effective_states(),
+        links,
+        ledger_hash=ledger.ledger_hash,
+        review_label="Synthetic special-character locator review",
+    )
+    targets = re.findall(r"\[Open Parser note\]\(<([^>]+)>\)", markdown)
+    assert len(targets) == len(result.candidates)
+    assert targets.count(encoded) == 1
+    assert unquote(next(target for target in targets if target == encoded)) == special_relative
+    assert special_relative not in markdown
+    assert "| branch^note" not in markdown
+    assert "[[" not in markdown
 
 
 def test_selected_candidate_requires_separate_approval_and_preserves_core_lineage(
@@ -559,7 +658,7 @@ def test_selected_candidate_requires_separate_approval_and_preserves_core_lineag
     assert frozen.records[0]["review_ledger_hash"] == ledger.ledger_hash
     assert "workflow_candidate" not in frozen.to_dict()
 
-    locator = ParserConversationNoteLocator(SYNTHETIC_PRODUCER_RELATION)
+    locator = _reader_locator(pack_root)
     links = tuple(
         resolve_candidate_note(
             candidate,
@@ -609,6 +708,9 @@ def test_selected_candidate_requires_separate_approval_and_preserves_core_lineag
         assert hashlib.sha256(display_text.encode("utf-8")).hexdigest() not in (
             audit_serialization
         )
+    for conversation in result.pack.conversations:
+        assert conversation.source_identity is not None
+        assert conversation.source_identity.conversation_id not in audit_serialization
 
     receipt_before_correction = receipt.to_dict()
     frozen_before_correction = frozen.to_dict()

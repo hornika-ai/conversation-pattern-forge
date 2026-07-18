@@ -3,11 +3,12 @@
 ## Contract pin and decision
 
 CPF consumes the public contract bundle `openai-obsidian-pack-v1.4`, version
-`1.0.1`, generated from Parsing commit
-`427e172a98d97bbb6670e31f0f36c6db123d0ba0`, which defines the
-conversation-scoped message-identity contract. Its pinned
+`1.0.2`, generated from Parsing commit
+`21605d162220d4658b23de30077d52cd79237ffb`, which retains the
+conversation-scoped message-identity contract and publishes the conversation
+note locator relation. Its pinned
 `contract-manifest.json` SHA-256 is
-`940320191c48883dd4b167f0b33ff8541fd0fcd71258312b74aad4075804681c`.
+`94e535b7a6255e531a2cde34bb42eb7c544efa6d0a4e404bbd815525016192bc`.
 The consumer review decision was **B. NORMALIZATION LAYER REQUIRED**.
 
 The complete public bundle is snapshotted under
@@ -32,21 +33,33 @@ Parser `parent_id` and `child_ids` preserve source mapping-node references;
 they are not guaranteed foreign keys to `messages.jsonl`. The readable V1.4
 surface does not expose the complete mapping-node index, so CPF cannot distinguish
 an existing `message=null` node from a reference absent from the complete source
-mapping. Reader version `parser-pack-v14-reader/1.2.0` therefore preserves these
+mapping. Reader version `parser-pack-v14-reader/1.3.0` therefore preserves these
 raw references internally without imposing message-row membership.
+
+The same reader consumes `pack_manifest.navigation.conversation_note_locator`.
+For `emitted`, it requires the exact producer path
+`40_Views/conversation_note_locators.jsonl`, closed records, exact conversation
+coverage, unique paths, matching counts, controlled POSIX-relative Markdown
+targets, and plain non-symlink files. For `not_emitted`, path and count must be
+`null` and zero and the locator file must be absent; note resolution then fails
+with an explicit unavailable state. Parser remains authoritative for the
+pairwise note-frontmatter binding, so CPF does not rescan frontmatter or derive
+filenames. The locator and note bytes remain excluded from evidence and Atlas
+hashes.
 
 At the pack root, `00_Home.md` is accepted as the producer's optional Obsidian
 navigation artifact. It is not opened by the reader and does not participate in
 the evidence fingerprint or derived Atlas hashes. Other undeclared root entries,
 directories using that filename, and symlinks remain rejected.
 
-Every required evidence file is hashed before and after the operation. Only four
+Every required evidence file is hashed before and after the operation. Five
 record surfaces are parsed:
 
 - `90_Evidence/pack_manifest.json`;
 - `90_Evidence/conversations.jsonl`;
 - `90_Evidence/messages.jsonl`;
 - `90_Evidence/asset_links.jsonl`.
+- `40_Views/conversation_note_locators.jsonl`, only when declared `emitted`.
 
 The reader never opens copied payloads under `20_Files/` and never writes into
 the pack.
