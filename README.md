@@ -97,6 +97,28 @@ patterns, and assessment remains mandatory. Pending Obsidian edits are not yet
 synchronized or recorded by CPF. See
 `docs/OBSIDIAN_REVIEW_LOOP.md` for the state machine and boundary details.
 
+The bounded public preview command composes the pinned V1.4 reader, normalizer,
+question-driven Atlas, official note locator, empty review ledger, and Markdown
+renderer. It requires an absolute Parser pack path and a new external output
+directory, writes exactly one deterministic file, and stops before any review
+event or approval:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m conversation_pattern_forge.review_preview \
+  --input "$PWD/contracts/upstream/parser/openai-obsidian-pack-v1.4/synthetic-example/pack" \
+  --output /private/tmp/cpf-synthetic-review-preview \
+  --question "Find the synthetic alpha request" \
+  --top-k 10
+```
+
+The output layout is closed to `candidate-review-preview.md`. It shows only the
+display question, opaque candidate IDs, ranks, scores, scoring reasons, evidence
+counts, initial `inspection_required` state, and controlled pack-relative Parser
+note references. It contains no transcript, source identity mapping, absolute
+path, provider result, or standalone question fingerprint. The command does not
+write to Obsidian; a future writer must choose the correct vault-relative path
+base and handle synchronization.
+
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'

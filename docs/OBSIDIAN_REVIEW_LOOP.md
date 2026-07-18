@@ -106,6 +106,30 @@ them only in the final link destination. The future Obsidian writer is
 responsible for selecting the correct relative/vault path base and for
 synchronization, neither of which is implemented here.
 
+## Deterministic public preview command
+
+`python -m conversation_pattern_forge.review_preview` provides the first bounded
+synthetic end-to-end projection. It requires explicit absolute `--input` and
+`--output` directories, an exact `--question`, and `--top-k` between 1 and 10.
+The output must be new, outside the repository, and disjoint from the Parser
+pack; symlinked or traversing paths fail closed.
+
+The command reuses the pinned reader and normalizer, canonical Atlas scan,
+producer locator, `ReviewSession`, empty `CandidateReviewLedger`, and Markdown
+renderer. It writes exactly `candidate-review-preview.md` through a temporary
+sibling directory and final atomic rename. The preview displays rank, score,
+scoring reasons, evidence-reference count, controlled note link, and the
+initial `inspection_required`/`discovered` state. The display question enters
+the renderer only; the session and ledger retain no raw question or autonomous
+question fingerprint.
+
+Generating the file does not append an inspection event, classification,
+selection, rejection, or reopen event. It creates no approval receipt,
+`CorpusApproval`, `FrozenEvidenceSlice`, Core artifact, workflow, skill, or
+provider result. The external preview is not an Obsidian write or synchronization
+surface. Its pack-relative links still require a future writer to choose the
+correct vault-relative base.
+
 ## Canonical Core lineage
 
 The review loop preserves the existing product chain:

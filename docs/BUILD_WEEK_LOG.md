@@ -280,3 +280,31 @@ Future entries must record user decisions, Codex contributions, real functionali
 - No private pack, private output, real identity, Parser or vault write,
   provider, network call, stage, commit, or push was used. Obsidian path-base
   selection, writing, and synchronization remain unimplemented.
+
+## 2026-07-18 — Deterministic synthetic review preview
+
+- Added a bounded public command that composes the pinned Parser V1.4 reader,
+  normalizer, canonical question-driven Atlas, producer-owned note locator,
+  empty `ReviewSession` ledger, and Markdown projection. It does not duplicate
+  the ranking or locator algorithms.
+- The command accepts one explicit absolute synthetic pack path, exact display
+  question, `top-k` from 1 through 10, and a new external output directory. It
+  atomically publishes the closed one-file layout
+  `candidate-review-preview.md` and refuses repository-internal, overlapping,
+  traversing, symlinked, or existing destinations.
+- Projection `obsidian-candidate-review/1.2.0` now displays deterministic rank,
+  score, scoring reasons, evidence-reference count, controlled Parser-note link,
+  and initial `inspection_required` status without copying message payloads or
+  source identities.
+- Preview generation creates no review event and leaves every candidate
+  `discovered`, uninspected, unclassified, unselected, and unapproved. It emits
+  no approval, frozen slice, Core, workflow, skill, provider, UI, or promotion
+  artifact and performs no Parser or Obsidian write.
+- Seven command-specific public tests and 181 complete public tests passed. The
+  anti-leak scanner inspected 280 repository files. Two independent synthetic
+  runs produced byte-identical Markdown with SHA-256
+  `3a5b7d1475811ee63df68e14f6b83677d30b23de1ba1089dfc4741b4149f73f7`.
+- No private pack, private output, real question, identity mapping, provider,
+  network call, stage, commit, or push was used. Real Obsidian path-base
+  selection, writing, synchronization, and private execution remain
+  unimplemented and unauthorized in the Public Build Lane.

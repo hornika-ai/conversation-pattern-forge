@@ -123,6 +123,27 @@ candidate or review state as direct `WorkflowCandidate` input. The canonical
 Core chain through episodes, occurrences, patterns, and assessment remains
 mandatory. See `OBSIDIAN_REVIEW_LOOP.md` for the complete contract.
 
+### Public synthetic review preview
+
+The preview entrypoint is a bounded composition of the existing public
+components, not a second retrieval engine. It validates one explicit Parser
+V1.4 pack, normalizes it once, runs the canonical question-driven Atlas, keeps at
+most ten ranked candidates, resolves only those candidates through the official
+producer locator, creates an empty `ReviewSession` ledger, and renders one
+Markdown preview. Rank, score, scoring reasons, evidence-reference count, and
+the initial `inspection_required` state are visible; no message payload or
+source identity is copied.
+
+Publication requires a new absolute output directory outside both the repository
+and the input pack. Rendering completes before a temporary sibling directory is
+atomically renamed to the final destination, whose closed layout contains only
+`candidate-review-preview.md`. Identical pack, question, configuration, and
+versions produce byte-identical output. Preview generation records no inspection
+or human event and creates no receipt, approval, frozen slice, Core, workflow,
+skill, provider, or promotion artifact. The resulting pack-relative note links
+are navigation references only; a future Obsidian writer still owns path-base
+selection, vault writing, and synchronization.
+
 ## Private validation entry boundary, public-fixture proof only
 
 The next boundary reuses the pinned V1.4 reader, normalizer, question compiler,

@@ -47,6 +47,22 @@ Occurrences, Patterns, Assessments, Workflows, Skills, provider artifacts, or UI
 state. A real private retrieval run remains subject to a separate human
 authorization and separate session.
 
+## Public synthetic review preview
+
+The public review-preview command accepts only the pinned Parser V1.4 contract
+surface under `safe_demo_mode`. Its explicit input is read-only; its explicit
+output must be a new absolute plain directory outside the repository and
+disjoint from the input. Symlink components, traversal, existing destinations,
+and repository-internal outputs fail closed. Rendering finishes before the
+single-file output is published through a temporary sibling directory.
+
+The preview contains no message payload, source conversation identity, identity
+mapping, absolute path, provider result, or standalone deterministic question
+fingerprint. The question is displayed only in the Markdown renderer. Previewing
+does not record human inspection, mutate a review ledger, approve a corpus, or
+write to Parser or Obsidian. This public command is not authorized for a private
+pack and does not replace the separately gated Private Validation Lane.
+
 ## Incident response
 
 If private data is staged or committed:

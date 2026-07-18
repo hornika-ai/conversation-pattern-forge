@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from urllib.parse import quote
 
 from conversation_pattern_forge.atlas.candidates import ConversationCandidate
@@ -15,7 +16,7 @@ from conversation_pattern_forge.review.note_locator import (
 )
 
 
-MARKDOWN_PROJECTION_VERSION = "obsidian-candidate-review/1.1.0"
+MARKDOWN_PROJECTION_VERSION = "obsidian-candidate-review/1.2.0"
 DISPLAY_CONTEXT_MAX_CHARS = 300
 
 
@@ -69,6 +70,7 @@ def render_candidate_review_markdown(
     ledger_hash: str,
     display_question: str | None = None,
     review_label: str | None = None,
+    drill_down_statuses: Mapping[str, str] | None = None,
 ) -> str:
     """Render only review metadata and an opaque link to the Parser-owned note."""
     if not _is_namespaced_sha256(ledger_hash):
@@ -90,6 +92,11 @@ def render_candidate_review_markdown(
         or set(links_by_id) != required
     ):
         raise ValueError("review projection inputs must exactly match the review session")
+    if drill_down_statuses is not None:
+        if set(drill_down_statuses) != required:
+            raise ValueError("drill-down statuses must exactly match the review session")
+        if any(value != "inspection_required" for value in drill_down_statuses.values()):
+            raise ValueError("review preview requires inspection_required drill-down state")
 
     lines = [
         "# CPF synthetic candidate review",
@@ -106,12 +113,12 @@ def render_candidate_review_markdown(
         ),
         "",
         (
-            "| Candidate | Score | Reasons | Parser note | Classification | "
-            "Human rationale | Effective state | Decision |"
+            "| Rank | Candidate | Score | Reasons | Evidence refs | Parser note | "
+            "Drill-down | Classification | Human rationale | Effective state | Decision |"
         ),
-        "| --- | ---: | --- | --- | --- | --- | --- | --- |",
+        "| ---: | --- | ---: | --- | ---: | --- | --- | --- | --- | --- | --- |",
     ]
-    for candidate_id in session.ordered_candidate_ids:
+    for rank, candidate_id in enumerate(session.ordered_candidate_ids, start=1):
         candidate = candidates_by_id[candidate_id]
         state = states_by_id[candidate_id]
         link = links_by_id[candidate_id]
@@ -122,10 +129,17 @@ def render_candidate_review_markdown(
             "| "
             + " | ".join(
                 (
+                    str(rank),
                     f"`{_cell(candidate_id)}`",
                     f"{candidate.score:.6f}",
                     reasons,
+                    str(len(candidate.evidence_refs)),
                     f"[Open Parser note](<{encode_parser_note_link_target(link.relative_note_path)}>)",
+                    (
+                        _cell(drill_down_statuses[candidate_id])
+                        if drill_down_statuses is not None
+                        else "not_supplied"
+                    ),
                     classification,
                     _cell(rationale),
                     state.state.value,

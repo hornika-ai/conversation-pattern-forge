@@ -189,7 +189,6 @@ def execute_public_vertical_slice(
     _require_public_lane(lane)
     if not safe_demo_mode_enabled():
         raise RuntimeError("safe_demo_mode must remain enabled for the Public Build Lane")
-    root = repository_root.resolve()
     if pack_format == PARSER_SHAPED_FORMAT:
         pack = adapt_public_parser_shaped_pack(input_directory)
         adapter_version = PARSER_SHAPED_ADAPTER_VERSION
@@ -201,6 +200,29 @@ def execute_public_vertical_slice(
         normalizer_version = PARSER_V14_NORMALIZER_VERSION
     else:
         raise ValueError(f"unsupported public pack format: {pack_format}")
+    return execute_public_vertical_slice_from_pack(
+        pack,
+        question,
+        repository_root=repository_root,
+        adapter_version=adapter_version,
+        normalizer_version=normalizer_version,
+    )
+
+
+def execute_public_vertical_slice_from_pack(
+    pack: CorpusPack,
+    question: str,
+    *,
+    repository_root: Path,
+    adapter_version: str,
+    normalizer_version: str | None,
+) -> PublicVerticalSliceResult:
+    """Run the canonical public Atlas over an already validated corpus pack."""
+    if not safe_demo_mode_enabled():
+        raise RuntimeError("safe_demo_mode must remain enabled for the Public Build Lane")
+    if pack.source_class != "synthetic":
+        raise RuntimeError("the public Atlas runner accepts only synthetic corpus packs")
+    root = repository_root.resolve()
     taxonomy = _load_json(root / "configs/atlas_taxonomy.v1.json")
     weights_config = _load_json(root / "configs/scan_weights.v1.json")
     request, spec = compile_request_and_spec(
