@@ -46,3 +46,14 @@ Parser note locations for the ranked candidates. The output is a new external
 mapping, source IDs, message content, run secret, keyed question digest, or
 absolute paths, and it creates no review event or approval state. The ranking
 artifact remains authoritative; projection never performs a second scan.
+
+The five declared files under `derived/`, `secrets/`, and `state/` remain the
+strict canonical-run contract. Ambient undeclared regular files do not enter
+semantic validation, ranking identity, hashes, or Markdown output and are not
+opened. They contribute only the aggregate counters
+`ignored_regular_artifact_count`, `macos_metadata_count`,
+`hidden_regular_count`, and `undeclared_regular_count`. Required artifacts and
+directories retain strict type, permission, hash, and integrity checks.
+Unexpected directories, symlinks, special entries, contractual collisions, and
+exact CPF atomic-publication residue names remain fail-closed. This boundary
+does not claim that the complete external run directory is pristine.

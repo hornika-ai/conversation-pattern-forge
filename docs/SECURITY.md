@@ -86,6 +86,21 @@ freeze, or promote a candidate. The implementation has been exercised only on
 external copies of the public synthetic contract fixture; real use still
 requires a separately authorized Private Validation Lane session.
 
+Run verification treats the five declared ranking artifacts as the complete
+semantic contract: their exact paths, types, permissions, hashes, manifest HMAC,
+identities, ordering, evidence relations, and review state remain fail-closed.
+The run root and the declared `derived/`, `secrets/`, and `state/` directories
+must also remain private plain directories. Other regular files are never opened
+or parsed; a metadata-only `lstat` inventory classifies them into safe aggregate
+counts for macOS metadata, other hidden files, and other undeclared regular
+files. Their names, paths, and contents are not reported.
+
+This tolerance does not extend to symlinks, special files, unexpected
+directories, collisions with contractual paths, or narrowly recognized
+leftovers from CPF's own atomic writer. Those entries remain blocking even when
+named `.DS_Store`. CPF therefore guarantees strict contractual-run integrity,
+not that the surrounding raw directory is byte-identical or pristine.
+
 ## Incident response
 
 If private data is staged or committed:

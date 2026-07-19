@@ -170,6 +170,17 @@ separate inspect operation verifies pack fingerprint and run integrity, resolves
 only one explicit candidate, and never changes `inspected_candidate_ids`, selects
 a candidate, confirms human inspection, or creates approval.
 
+Verification separates contractual integrity from filesystem hygiene. The five
+declared files remain strict by exact path, regular-file type, permissions,
+declared hash, manifest HMAC, candidate lineage, order, and evidence coherence;
+the run root and three declared directories remain private and non-symlinked.
+An `lstat`-only inventory never opens other regular files and reports them solely
+as aggregate macOS-metadata, hidden-regular, or undeclared-regular warnings.
+Symlinks, special files, unknown directories, contractual-path replacements,
+and exact residual names from CPF's atomic writer remain blocking. These ambient
+warnings do not affect run identity, ranking bytes, or preview bytes, and CPF
+does not claim that the entire external directory is pristine.
+
 The canonical private review-preview handoff consumes that same completed run.
 It does not compile the question, derive candidates, build an index, or invoke a
 scan runner. The already published candidate artifact is the sole ranking

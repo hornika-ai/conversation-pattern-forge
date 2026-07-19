@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import shutil
 import stat
@@ -64,10 +65,54 @@ RUN_MANIFEST = "state/run_manifest.json"
 EXPECTED_RUN_FILES = frozenset(
     {DERIVED_CANDIDATES, DERIVED_DRILL_DOWN, DERIVED_SUMMARY, RESTRICTED_MAPPING, RUN_MANIFEST}
 )
+EXPECTED_RUN_DIRECTORIES = frozenset({"derived", "secrets", "state"})
+_ATOMIC_TEMP_TOKEN = re.compile(r"[0-9a-f]{16}")
 
 
 class PrivateValidationBoundaryError(RuntimeError):
     """A console-safe boundary failure that contains no sensitive values."""
+
+
+@dataclass(frozen=True, slots=True)
+class PrivateRunHygieneWarnings:
+    """Safe aggregate counts for regular files outside the run contract."""
+
+    ignored_regular_artifact_count: int
+    macos_metadata_count: int
+    hidden_regular_count: int
+    undeclared_regular_count: int
+
+    def __post_init__(self) -> None:
+        counts = (
+            self.macos_metadata_count,
+            self.hidden_regular_count,
+            self.undeclared_regular_count,
+        )
+        if any(
+            isinstance(value, bool) or not isinstance(value, int) or value < 0
+            for value in counts
+        ):
+            raise ValueError("private run hygiene counts must be non-negative integers")
+        if self.ignored_regular_artifact_count != sum(counts):
+            raise ValueError("ignored regular artifact count must equal category counts")
+
+    def to_safe_dict(self) -> dict[str, int]:
+        return {
+            "ignored_regular_artifact_count": self.ignored_regular_artifact_count,
+            "macos_metadata_count": self.macos_metadata_count,
+            "hidden_regular_count": self.hidden_regular_count,
+            "undeclared_regular_count": self.undeclared_regular_count,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class PrivateRunVerificationResult:
+    """Strict contractual verification plus metadata-only hygiene warnings."""
+
+    manifest: dict[str, Any]
+    mapping: dict[str, Any]
+    candidates: tuple[dict[str, Any], ...]
+    hygiene_warnings: PrivateRunHygieneWarnings
 
 
 @dataclass(frozen=True, slots=True)
@@ -614,28 +659,124 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     return values
 
 
-def _verify_private_run(run: Path) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+def _is_atomic_publication_residue(relative: Path) -> bool:
+    for contractual_relative in EXPECTED_RUN_FILES:
+        contractual = Path(contractual_relative)
+        prefix = f".{contractual.name}.tmp-"
+        if relative.parent != contractual.parent or not relative.name.startswith(prefix):
+            continue
+        return _ATOMIC_TEMP_TOKEN.fullmatch(relative.name.removeprefix(prefix)) is not None
+    return False
+
+
+def _inventory_private_run_metadata(run: Path) -> PrivateRunHygieneWarnings:
+    """Inspect entry metadata without opening undeclared regular files."""
     try:
-        entries = tuple(run.rglob("*"))
-        actual = {
-            path.relative_to(run).as_posix()
-            for path in entries
-            if path.is_file()
-        }
-        if actual != EXPECTED_RUN_FILES or any(path.is_symlink() for path in entries):
-            raise PrivateValidationBoundaryError("private_validation_run:artifact_set_mismatch")
+        root_mode = os.lstat(run).st_mode
+        if stat.S_ISLNK(root_mode) or not stat.S_ISDIR(root_mode):
+            raise PrivateValidationBoundaryError("private_validation_run:plain_root_required")
+        if root_mode & 0o077:
+            raise PrivateValidationBoundaryError("private_validation_run:permissions_too_open")
+
+        found_directories: set[str] = set()
+        pending = [run]
+        macos_metadata_count = 0
+        hidden_regular_count = 0
+        undeclared_regular_count = 0
+        while pending:
+            directory = pending.pop()
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    path = Path(entry.path)
+                    relative = path.relative_to(run)
+                    relative_name = relative.as_posix()
+                    mode = os.lstat(path).st_mode
+                    if relative_name in EXPECTED_RUN_FILES:
+                        if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
+                            raise PrivateValidationBoundaryError(
+                                "private_validation_run:required_artifact_not_regular"
+                            )
+                        if mode & 0o077:
+                            raise PrivateValidationBoundaryError(
+                                "private_validation_run:permissions_too_open"
+                            )
+                        continue
+                    if stat.S_ISLNK(mode):
+                        raise PrivateValidationBoundaryError(
+                            "private_validation_run:unexpected_symlink"
+                        )
+                    if stat.S_ISDIR(mode):
+                        if relative_name not in EXPECTED_RUN_DIRECTORIES:
+                            raise PrivateValidationBoundaryError(
+                                "private_validation_run:unexpected_directory"
+                            )
+                        if mode & 0o077:
+                            raise PrivateValidationBoundaryError(
+                                "private_validation_run:permissions_too_open"
+                            )
+                        found_directories.add(relative_name)
+                        pending.append(path)
+                        continue
+                    if not stat.S_ISREG(mode):
+                        raise PrivateValidationBoundaryError(
+                            "private_validation_run:unexpected_special_file"
+                        )
+                    if _is_atomic_publication_residue(relative):
+                        raise PrivateValidationBoundaryError(
+                            "private_validation_run:incomplete_publication_artifact"
+                        )
+                    if path.name == ".DS_Store":
+                        macos_metadata_count += 1
+                    elif path.name.startswith("."):
+                        hidden_regular_count += 1
+                    else:
+                        undeclared_regular_count += 1
+
+        if found_directories != EXPECTED_RUN_DIRECTORIES:
+            raise PrivateValidationBoundaryError(
+                "private_validation_run:required_directory_missing"
+            )
         for relative in EXPECTED_RUN_FILES:
-            if (run / relative).stat().st_mode & 0o077:
-                raise PrivateValidationBoundaryError("private_validation_run:permissions_too_open")
-        for relative in ("derived", "secrets", "state"):
-            if (run / relative).stat().st_mode & 0o077:
-                raise PrivateValidationBoundaryError("private_validation_run:permissions_too_open")
+            artifact = run / relative
+            try:
+                mode = os.lstat(artifact).st_mode
+            except FileNotFoundError as error:
+                raise PrivateValidationBoundaryError(
+                    "private_validation_run:required_artifact_missing"
+                ) from error
+            if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
+                raise PrivateValidationBoundaryError(
+                    "private_validation_run:required_artifact_not_regular"
+                )
+            if mode & 0o077:
+                raise PrivateValidationBoundaryError(
+                    "private_validation_run:permissions_too_open"
+                )
     except PrivateValidationBoundaryError:
         raise
     except OSError as error:
-        raise PrivateValidationBoundaryError("private_validation_run:artifact_set_unreadable") from error
-    manifest = _load_json(run / RUN_MANIFEST)
-    mapping = _load_json(run / RESTRICTED_MAPPING)
+        raise PrivateValidationBoundaryError(
+            "private_validation_run:artifact_set_unreadable"
+        ) from error
+
+    ignored_regular_artifact_count = (
+        macos_metadata_count + hidden_regular_count + undeclared_regular_count
+    )
+    return PrivateRunHygieneWarnings(
+        ignored_regular_artifact_count=ignored_regular_artifact_count,
+        macos_metadata_count=macos_metadata_count,
+        hidden_regular_count=hidden_regular_count,
+        undeclared_regular_count=undeclared_regular_count,
+    )
+
+
+def _verify_private_run(run: Path) -> PrivateRunVerificationResult:
+    hygiene_warnings = _inventory_private_run_metadata(run)
+    try:
+        manifest = _load_json(run / RUN_MANIFEST)
+        mapping = _load_json(run / RESTRICTED_MAPPING)
+    except PrivateValidationBoundaryError:
+        raise
     if manifest.get("status") != "complete":
         raise PrivateValidationBoundaryError("private_validation_run:not_complete")
     hashes = manifest.get("artifact_hashes")
@@ -656,8 +797,13 @@ def _verify_private_run(run: Path) -> tuple[dict[str, Any], dict[str, Any], list
     ).hexdigest()
     if not hmac.compare_digest(str(manifest.get("integrity_tag", "")), expected_tag):
         raise PrivateValidationBoundaryError("private_validation_run:integrity_tag_mismatch")
-    candidates = _load_jsonl(run / DERIVED_CANDIDATES)
-    return manifest, mapping, candidates
+    candidates = tuple(_load_jsonl(run / DERIVED_CANDIDATES))
+    return PrivateRunVerificationResult(
+        manifest=manifest,
+        mapping=mapping,
+        candidates=candidates,
+        hygiene_warnings=hygiene_warnings,
+    )
 
 
 def inspect_private_validation_candidate(
@@ -678,7 +824,10 @@ def inspect_private_validation_candidate(
     if not candidate_id:
         raise PrivateValidationBoundaryError("private_validation_inspect:candidate_id_required")
     source, run = validate_inspection_paths(input_directory, run_directory)
-    manifest, mapping, candidates = _verify_private_run(run)
+    verification = _verify_private_run(run)
+    manifest = verification.manifest
+    mapping = verification.mapping
+    candidates = verification.candidates
     selected = [item for item in candidates if item.get("candidate_id") == candidate_id]
     if len(selected) != 1:
         raise PrivateValidationBoundaryError(
@@ -824,6 +973,7 @@ def inspect_private_validation_candidate(
         "human_inspection_confirmed": False,
         "inspected_candidate_ids_mutated": False,
         "provider_call_performed": False,
+        **verification.hygiene_warnings.to_safe_dict(),
     }
 
 

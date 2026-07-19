@@ -338,3 +338,28 @@ Future entries must record user decisions, Codex contributions, real functionali
   payload, Parser or Obsidian write, provider, network call, private test, stage,
   commit, or push was used. Real private retrieval and review remain unexecuted
   and require a fresh separately authorized Private Validation Lane session.
+
+## 2026-07-19 — Contractual run validation separated from filesystem hygiene
+
+- Replaced raw run-directory equality with a metadata-only `lstat` inventory.
+  The five declared ranking artifacts, three expected directories, and run root
+  retain strict type, permission, hash, manifest-HMAC, identity, ranking-order,
+  evidence, and state validation.
+- Tolerated only undeclared regular files outside contractual paths without
+  opening or parsing them. Preview and inspection reports expose four aggregate
+  counts for ignored, macOS metadata, hidden, and other undeclared regular files;
+  no ambient filename, path, or content is reported.
+- Kept unexpected directories, symlinks, special files, contractual collisions,
+  and exact `.<artifact>.tmp-<16 lowercase hex>` residues from the committed
+  atomic writer fail-closed. `.DS_Store` is tolerated only as a regular file.
+- Proved on public synthetic inputs that ambient regular files leave the run
+  unchanged and produce byte-identical previews, while missing, replaced,
+  hash-divergent, HMAC-invalid, reordered, identity-incoherent, and
+  evidence-incoherent contractual content still blocks.
+- Verified 17 new hygiene regressions, 48 focused boundary/preview tests, and
+  211 complete public tests. The anti-leak scanner inspected 283 repository
+  files; `pip check` and `git diff --check` passed.
+- No private pack, run, question, candidate, identity, mapping, message, path,
+  Parser or Obsidian access, provider, network call, stage, commit, or push was
+  used. No artifact schema, contract bundle, component version, scoring, review,
+  Core, Workflow, or Skill behavior changed.

@@ -93,8 +93,12 @@ def _load_verified_ranking(
     dict[str, Any],
     dict[str, Any],
     tuple[dict[str, Any], ...],
+    boundary.PrivateRunHygieneWarnings,
 ]:
-    manifest, mapping, loaded_candidates = boundary._verify_private_run(run)  # noqa: SLF001
+    verification = boundary._verify_private_run(run)  # noqa: SLF001
+    manifest = verification.manifest
+    mapping = verification.mapping
+    loaded_candidates = verification.candidates
     summary = boundary._load_json(run / boundary.DERIVED_SUMMARY)  # noqa: SLF001
     drill_down = boundary._load_json(run / boundary.DERIVED_DRILL_DOWN)  # noqa: SLF001
     candidates = tuple(loaded_candidates)
@@ -212,7 +216,14 @@ def _load_verified_ranking(
         or any(not isinstance(key, str) or not isinstance(value, str) for key, value in versions.items())
     ):
         raise _fail("run_versions_invalid")
-    return manifest, mapping, summary, drill_down, candidates
+    return (
+        manifest,
+        mapping,
+        summary,
+        drill_down,
+        candidates,
+        verification.hygiene_warnings,
+    )
 
 
 def _question_pseudonymizer(
@@ -351,6 +362,7 @@ class PrivateReviewPreviewResult:
     markdown: str
     content_hash: str
     versions: dict[str, str]
+    run_hygiene_warnings: boundary.PrivateRunHygieneWarnings
     human_inspection_confirmed: bool = False
     inspected_candidate_ids: tuple[str, ...] = ()
     selected_candidate_id: str | None = None
@@ -370,6 +382,7 @@ class PrivateReviewPreviewResult:
             "event_count": self.event_count,
             "human_inspection_confirmed": self.human_inspection_confirmed,
             "provider_call_performed": self.provider_call_performed,
+            **self.run_hygiene_warnings.to_safe_dict(),
         }
 
 
@@ -485,7 +498,14 @@ def create_private_review_preview(
         output_directory,
     )
     before_run_hashes = _run_hashes(run)
-    manifest, mapping, summary, _drill_down, candidates = _load_verified_ranking(run)
+    (
+        manifest,
+        mapping,
+        summary,
+        _drill_down,
+        candidates,
+        hygiene_warnings,
+    ) = _load_verified_ranking(run)
     pseudonymizer = _question_pseudonymizer(manifest, mapping, display_question)
     try:
         raw_pack = parser_v14.read_parser_pack_v14(source)
@@ -540,6 +560,7 @@ def create_private_review_preview(
         markdown=markdown,
         content_hash=content_hash,
         versions=dict(summary["versions"]),
+        run_hygiene_warnings=hygiene_warnings,
     )
 
 
