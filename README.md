@@ -339,3 +339,22 @@ Do not place private data inside this repository, even temporarily.
 Pre-existing work includes the Parser and the referenced knowledge-system experiments. New Build Week work begins after 13 July 2026 and lives in this repository. User decisions, Codex contributions, and any real GPT-5.6 use must be documented separately and truthfully. A synthetic fixture is never evidence of GPT-5.6 use.
 
 See `docs/IMPLEMENTATION_HANDOFF.md` for the next implementation thread, `docs/SECURITY.md` for data safety, and `docs/SUBMISSION_CHECKLIST.md` for the Devpost path.
+
+## Public corpus-wide demo UI
+
+The read-only Streamlit demo projects the existing synthetic corpus-wide result;
+it does not implement another pipeline. The fixture is not read until the single
+**Run synthetic corpus discovery** button is clicked. The complete result and
+immutable display view are retained in `st.session_state`, so ordinary reruns
+do not recalculate the corpus.
+
+```bash
+PYTHONPATH=src .venv/bin/streamlit run \
+  src/conversation_pattern_forge/ui/streamlit_app.py \
+  --server.headless true
+```
+
+The five read-only tabs expose corpus scope, exact pattern evidence, assessment,
+configured proposal-only workflow steps, and deterministic versions/hashes.
+There is no upload, question, approval control, provider, download, filesystem
+writer, Obsidian integration, or promotion action.

@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository now contains deterministic public Atlas/Core milestones, the reviewed-Core boundaries, and a corpus-wide synthetic runner through proposed WorkflowCandidates. The corpus-wide path is question-free, approval-gated for local analysis, keeps intermediate objects in memory, and uses configured workflow-step templates. Providers, Streamlit UI, workflow approval, skills, functional promotion, and Action Preview remain unimplemented.
+The repository now contains deterministic public Atlas/Core milestones, the reviewed-Core boundaries, and a corpus-wide synthetic runner through proposed WorkflowCandidates. The corpus-wide path is question-free, approval-gated for local analysis, keeps intermediate objects in memory, and uses configured workflow-step templates. A read-only Streamlit projection now exposes that public result. Providers, workflow approval, skills, functional promotion, and Action Preview remain unimplemented.
 
 ## Canonical product chain
 

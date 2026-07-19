@@ -18,3 +18,16 @@ The narration must state which parts were built during Build Week, how Codex was
 The current corpus-wide CLI is a synthetic deterministic demonstration. Its
 WorkflowCandidate step is generated from a versioned local template, not by a
 model and not as a claim of automatic workflow discovery or approval.
+
+Run the read-only UI locally without opening a browser automatically:
+
+```bash
+PYTHONPATH=src .venv/bin/streamlit run \
+  src/conversation_pattern_forge/ui/streamlit_app.py \
+  --server.headless true
+```
+
+Click **Run synthetic corpus discovery** once. Show the six counters and move
+through the five tabs. Emphasize diagnostic Atlas ranking, exact evidence
+lineage, deterministic hashes, configured `proposal_only` steps, and the
+explicit `not approved` boundary. Stop the server after the bounded demo.

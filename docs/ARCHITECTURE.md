@@ -210,6 +210,19 @@ Parser-shaped format, and explicit local-analysis approval. WorkflowCandidates
 remain `proposed`; no `ReviewDecision`, ApprovedWorkflow, skill, provider,
 Obsidian write, or promotion path is available from this runner.
 
+### Read-only corpus demo projection
+
+`ui.demo_view_model` is a pure immutable projection of a complete
+`CorpusDiscoveryResult`. It owns display joins and preserves exact pattern →
+occurrence → assessment → workflow-step evidence lineage. Atlas candidates and
+clusters remain explicitly diagnostic and non-filtering; WorkflowCandidates
+remain configured, `proposal_only`, and not approved.
+
+`ui.streamlit_app` runs the existing public corpus pipeline only after one
+explicit button click and stores the result/view in session state across reruns.
+It renders exactly five read-only tabs and performs no output write, provider
+call, network call, private access, review decision, or Core mutation.
+
 ## Private validation entry boundary, public-fixture proof only
 
 The next boundary reuses the pinned V1.4 reader, normalizer, question compiler,

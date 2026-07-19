@@ -456,3 +456,18 @@ Future entries must record user decisions, Codex contributions, real functionali
   provider, network call, Parser/Obsidian/prototype worktree write, stage,
   commit, or push was used. Workflow human review, approval, skills, and
   promotion remain unimplemented.
+
+## 2026-07-19 — Read-only corpus-wide Streamlit demo
+
+- Added a pure immutable view model over the complete public
+  `CorpusDiscoveryResult`, including exact pattern/occurrence/assessment/workflow
+  lineage, synthetic excerpts, counters, versions, hashes, and explicit empty
+  states.
+- Added a read-only Streamlit projection with one execution button and five
+  tabs. Import and initial render do not read the fixture or run the pipeline;
+  the result/view persist in session state so ordinary reruns do not recalculate.
+- The UI labels Atlas diagnostics as non-filtering and workflow steps as
+  configured, `proposal_only`, and not approved. It exposes no upload, question,
+  mutation, approval, provider, network, output writer, or Obsidian action.
+- Public AppTest, full-suite, scanner, version, diff, and Core-integrity results
+  are reported by the implementation validation handoff.
