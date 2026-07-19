@@ -57,3 +57,20 @@ directories retain strict type, permission, hash, and integrity checks.
 Unexpected directories, symlinks, special entries, contractual collisions, and
 exact CPF atomic-publication residue names remain fail-closed. This boundary
 does not claim that the complete external run directory is pristine.
+
+## Reviewed-Core materialization
+
+The private reviewed-Core contract creates a separate external review store;
+it never mutates the canonical ranking run. Before approval, that store contains
+only a session bound to the ranking hashes and an append-only ledger using
+`pcandidate-*` identities. It does not copy the question commitment, source
+mapping, source IDs, or message content.
+
+After explicit `inspect → classify → select` events and a separate
+`approved_for_local_analysis` decision, the bridge may read the restricted
+mapping in memory and materialize only the selected conversations. The frozen
+records contain run-keyed `pconv-*`, `pmsg-*`, and domain-separated `pnode-*`
+identities plus the minimum normalized text/role/order surface needed by Episode
+extraction. Assets, raw metadata, non-text payloads, titles, and all unselected
+conversations remain outside the reviewed-Core store. This is reversible
+pseudonymization via the original restricted mapping, not anonymization.

@@ -247,3 +247,19 @@ synthetic example. It proves controls and data flow, not relevance on a personal
 corpus. `PseudonymousIdentity` in the generic public corpus API remains the
 historical placeholder; real run-scoped pseudonymization is isolated in the
 private-validation boundary. **PRIVATE RETRIEVAL VALIDATION remains unexecuted.**
+
+The subsequent `private_reviewed_core` boundary preserves the same authority:
+the ranking run supplies immutable candidate IDs and order, while a separate
+external review store supplies only hash-chained human events. Because that run
+has no CandidateCluster artifact, the bridge uses a selection-set-specific
+`ReviewedSelectionApproval` instead of manufacturing a cluster or weakening the
+public cluster-based `CorpusApproval` contract.
+
+Only after explicit inspection, classification, selection, and local-analysis
+approval does the bridge reopen the original pack and restricted mapping. It
+materializes only selected conversations with run-keyed conversation, message,
+evidence, and branch identities, constructs one generic `FrozenEvidenceSlice`,
+and passes it directly to Episode extraction and ComparableOccurrence
+normalization. Ranking, mapping, pack, and non-selected conversations remain
+unchanged. The boundary has no path to Pattern, Assessment, Workflow, Skill,
+provider execution, or Obsidian mutation.

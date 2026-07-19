@@ -68,6 +68,18 @@ class PrivateRunPseudonymizer:
             f"{source_conversation_id}\0{candidate_hash}",
         )
 
+    def mapping_node_reference(
+        self,
+        source_conversation_id: str,
+        opaque_corpus_reference: str,
+    ) -> str:
+        """Pseudonymize a non-message branch target in a separate HMAC domain."""
+        return self._derive(
+            "pnode",
+            "mapping_node_reference",
+            f"{source_conversation_id}\0{opaque_corpus_reference}",
+        )
+
     def question_hash(self, question: str) -> str:
         digest = hmac.new(
             self.secret,

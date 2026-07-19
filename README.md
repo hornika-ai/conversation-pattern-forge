@@ -274,6 +274,32 @@ CPF_PRIVATE_VALIDATION=1 PYTHONPATH=src .venv/bin/python \
   --candidate-id pcandidate-fictitious
 ```
 
+The next boundary is also implemented and tested only on external copies of
+the public synthetic pack. It resumes the canonical ranking without rescanning,
+records explicit pseudonymous review events, and requires a distinct local-only
+approval before materializing selected evidence through
+`FrozenEvidenceSlice → Episode → ComparableOccurrence`:
+
+```bash
+CPF_PRIVATE_VALIDATION=1 PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.private_reviewed_core prepare \
+  --lane private-validation --confirm-private-validation \
+  --ranking-run /private/tmp/example-private-ranking-run \
+  --output /private/tmp/example-private-reviewed-core \
+  --created-at 2026-07-19T12:00:00Z
+```
+
+`record-event` accepts only `inspect`, `classify`, `select`, `reject`, or
+`reopen`, and `continue` additionally requires the original pack, the same
+ranking run, `--approved-for-local-analysis`, an approval timestamp, and a
+segmentation version. The bridge does not invent an Atlas cluster: its
+`ReviewedSelectionApproval` binds the ordered selected pseudonyms directly to
+the canonical ranking. Only selected conversations are materialized, under
+`0700`/`0600` external storage; source identities and the reversible mapping
+remain solely in the ranking run's restricted `secrets/` zone. The command
+stops after `comparable_occurrences.jsonl` and creates no Pattern, Assessment,
+Workflow, Skill, provider output, or Obsidian write.
+
 No private pack should be supplied in the Public Build Lane. A real run requires
 a new, explicitly authorized Private Validation Lane session. Private opt-in
 tests remain excluded from public CI and must not run in the public `/feedback`

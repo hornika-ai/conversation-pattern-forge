@@ -101,6 +101,28 @@ leftovers from CPF's own atomic writer. Those entries remain blocking even when
 named `.DS_Store`. CPF therefore guarantees strict contractual-run integrity,
 not that the surrounding raw directory is byte-identical or pristine.
 
+## Pseudonymous reviewed-Core boundary
+
+The reviewed-Core boundary consumes the verified private ranking without any
+question compilation, indexing, scoring, or second scan. Triple opt-in and
+`safe_demo_mode` are checked before path access. Its separate external review
+store contains only pseudonymous candidate events and lineage hashes until a
+human explicitly selects a candidate and grants local-analysis permission.
+
+The original restricted mapping is then read only in memory to materialize the
+selected conversations. Conversation, message, evidence, and non-message branch
+references use run-keyed pseudonyms; source and corpus identities are never
+copied to the review/Core store. Message text exists only in the restricted
+`0600` frozen slice because local Episode extraction requires it. Non-selected
+messages, assets, opaque metadata, titles, mapping rows, and the secret are not
+materialized. Console reports remain aggregate-only.
+
+This boundary uses a selection-set approval because the canonical private
+ranking does not publish CandidateClusters. It does not weaken or reinterpret
+the cluster-based public `CorpusApproval`. The resulting lineage ends at
+`ComparableOccurrence`; later Core, provider, promotion, and Obsidian surfaces
+remain unavailable. Only public synthetic fixtures have exercised this code.
+
 ## Incident response
 
 If private data is staged or committed:

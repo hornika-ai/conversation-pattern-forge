@@ -207,3 +207,18 @@ resulting receipt binds the exact session and ledger hash, and the frozen slice
 is passed directly to Episode extraction. This executable boundary does not
 turn a rendered or linked candidate into an inspected candidate and does not
 implement Obsidian synchronization.
+
+The private-compatible reviewed-Core boundary follows the same review semantics
+but starts from the already published pseudonymous ranking. Its `prepare` step
+does not read the pack or question and starts a separate ledger with zero
+events. `record-event` accepts only explicit pseudonymous human actions.
+`continue` requires a selected state and a separate local-analysis approval,
+then materializes only the selected conversations through a restricted
+`FrozenEvidenceSlice`, Episodes, and ComparableOccurrences.
+
+The canonical private ranking has no cluster artifact, so this boundary records
+an explicit reviewed selection scope instead of inventing a CandidateCluster.
+The original source mapping stays in the ranking run's private `secrets/` zone;
+neither review events nor Core lineage expose it. This is still not an Obsidian
+writer or synchronization loop, and a real invocation remains a distinct,
+one-shot Private Validation Lane task.

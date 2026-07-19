@@ -391,3 +391,34 @@ Future entries must record user decisions, Codex contributions, real functionali
 - Verified 27 focused reviewed-Core/Episode/review tests and 221 complete public
   tests before documentation. Final scanner and complete-suite counts are
   recorded by the validation report for this uncommitted review unit.
+
+## 2026-07-19 — Canonical private ranking to pseudonymous reviewed Core
+
+- Added a triple-gated, resumable `private_reviewed_core` boundary that consumes
+  the completed canonical private ranking without compiling the question,
+  rebuilding an index, rescoring, or invoking a second scan.
+- Added an immutable private review session bound to the ranking manifest,
+  candidate artifact, pack fingerprint, and exact ordered `pcandidate-*` IDs.
+  The existing hash-chained action vocabulary and transition rules are reused;
+  no inspection, classification, selection, or approval is inferred.
+- Added `ReviewedSelectionApproval` and a receipt that bind the exact ranking,
+  session, ledger, selected pseudonyms, and local-analysis permission. No
+  CandidateCluster is fabricated and the public cluster-based `CorpusApproval`
+  remains unchanged.
+- Materialized only selected conversations into one restricted
+  `FrozenEvidenceSlice`, translating conversation, message, evidence, and
+  non-message branch references to run-keyed `pconv-*`, `pmsg-*`, and `pnode-*`
+  identities. The source mapping and secret remain only in the canonical run's
+  restricted store; unselected conversations, assets, raw metadata, and
+  non-text payloads are not copied.
+- Passed the current-run slice directly to Episode extraction and
+  ComparableOccurrence normalization, with a closed external `0700`/`0600`
+  review store and no output beyond ComparableOccurrence.
+- Verified 15 new boundary tests, 73 focused boundary/review/Core tests, and 236
+  complete public tests. The anti-leak scanner inspected 287 repository files;
+  `pip check` and `git diff --check` passed during the implementation gates.
+- Used only external copies of the public synthetic Parser fixture and a fixed
+  synthetic test secret. No private pack, real question, identity, mapping,
+  provider, network call, Parser or Obsidian write, stage, commit, or push was
+  used. A real invocation remains separately authorized Private Validation Lane
+  work and has not been executed.
