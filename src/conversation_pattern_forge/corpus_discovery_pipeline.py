@@ -433,7 +433,7 @@ def rendered_outputs(result: CorpusDiscoveryResult) -> dict[str, str]:
 
 def _reject_symlink_chain(path: Path) -> None:
     for candidate in (path, *path.parents):
-        if candidate.exists() and candidate.is_symlink():
+        if candidate.is_symlink():
             raise ValueError("input/output paths and existing parents must not be symlinks")
 
 

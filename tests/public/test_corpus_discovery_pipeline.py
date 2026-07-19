@@ -173,6 +173,19 @@ def test_symlink_chain_guard_is_fail_closed_without_creating_a_symlink(
         )
 
 
+def test_dangling_output_symlink_is_rejected_without_publication(root_dir, tmp_path):
+    output = tmp_path / "output-link"
+    target = tmp_path / "absent-target"
+    output.symlink_to(target, target_is_directory=True)
+
+    blocked = _invoke(root_dir, output)
+
+    assert blocked.returncode != 0
+    assert "must not be symlinks" in blocked.stderr
+    assert output.is_symlink()
+    assert not target.exists()
+
+
 def test_failed_publication_leaves_no_final_or_temporary_output(
     root_dir, tmp_path, monkeypatch
 ):
