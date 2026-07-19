@@ -422,3 +422,37 @@ Future entries must record user decisions, Codex contributions, real functionali
   provider, network call, Parser or Obsidian write, stage, commit, or push was
   used. A real invocation remains separately authorized Private Validation Lane
   work and has not been executed.
+
+## 2026-07-19 — Corpus-wide pattern discovery to proposed workflows
+
+- Added a question-free public runner over a validated synthetic `CorpusPack`.
+  Its `ScanSpec` explicitly records `discovery_mode=corpus_wide`,
+  `question_required=false`, and no question terms. Atlas candidates and
+  `pattern_claimed: false` clusters are diagnostics only and never filter the
+  approved evidence scope.
+- Added `CorpusAnalysisApproval`, distinct from candidate selection and
+  `CorpusApproval`, with explicit `all_conversations` scope, exact pack/content
+  lineage, canonical self-excluding hash, local-analysis permission, and all
+  model/public/repository permissions denied.
+- Froze every normalized conversation in deterministic order and passed the
+  current in-memory slice directly through Episodes, ComparableOccurrences,
+  RecurringPatterns, and PatternAssessments without reading checked-in
+  downstream milestone artifacts.
+- Added deterministic proposal-only WorkflowCandidate derivation with exact
+  assessment → pattern → occurrence lineage. Every supporting occurrence must
+  resolve, carry a workflow signal, and share the exact gestures declared by
+  the assessment. Missing templates fail closed. The sole current
+  `draft_instruction` step is explicitly marked as coming from a configured
+  gesture template and retains all supporting occurrence IDs.
+- Added a compact public Parser-shaped fixture that naturally yields three
+  approved conversations, two Episodes/Occurrences, one RecurringPattern, one
+  workflow-routed assessment, and one proposed WorkflowCandidate. The CLI
+  publishes exactly 13 deterministic files atomically to a new external
+  directory and performs no provider or external-system write.
+- Verified 30 targeted approval/pipeline/workflow/schema tests and 253 complete
+  public tests. The anti-leak scanner inspected 297 repository files;
+  `pip check`, `git diff --check`, and the cached diff check passed.
+- No private pack, export, conversation, identifier, mapping, credential,
+  provider, network call, Parser/Obsidian/prototype worktree write, stage,
+  commit, or push was used. Workflow human review, approval, skills, and
+  promotion remain unimplemented.

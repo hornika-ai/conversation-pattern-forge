@@ -1,0 +1,23 @@
+{
+  "approval_status": "synthetic_fixture",
+  "approved_at": "2026-07-19T00:00:00Z",
+  "content_hashes": {
+    "conversation_records.jsonl": "sha256:a1b26cdbac7709fe4a6f3da46e49f012f262ea385bd300cd7368965e42ef2172",
+    "message_records.jsonl": "sha256:266c3e24f8582c0b03ecd81402e56acd459e9215b5f71e6afb93fa8599227a52"
+  },
+  "contract_version": "parser-shaped-public/1.0.0",
+  "conversation_count": 3,
+  "conversation_records": "conversation_records.jsonl",
+  "dataset_id": "parser-shaped-public-corpus-discovery-v1",
+  "message_count": 6,
+  "message_records": "message_records.jsonl",
+  "pack_id": "parser-shaped-public-pattern-discovery-v1",
+  "pack_schema": "parser-shaped-public-records",
+  "redaction_version": "not-applicable-synthetic/1.0.0",
+  "restrictions_of_use": [
+    "Public synthetic fixture only.",
+    "Does not claim exact Parser V5 compatibility.",
+    "Must not be represented as anonymized private data."
+  ],
+  "source_class": "synthetic"
+}

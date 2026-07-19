@@ -202,3 +202,88 @@ def derive_question_driven_candidates(
             key=lambda candidate: (-candidate.score, candidate.pseudonymous_conversation_id),
         )
     )
+
+
+def derive_corpus_wide_candidate(
+    conversation: CorpusConversation,
+    weights: dict[str, float],
+    *,
+    scan_spec_hash: str,
+) -> ConversationCandidate:
+    """Derive diagnostic Atlas evidence without a question or filtering gate."""
+    signals = extract_signals(conversation)
+    scored = score_signals(signals, weights)
+    refs = tuple(
+        sorted(
+            set(
+                signals.human_intent_refs
+                + signals.expected_result_refs
+                + signals.artifact_refs
+                + signals.tool_refs
+                + signals.assistant_corroboration_refs
+                + signals.theme_refs
+                + tuple(ref for values in signals.work_gestures.values() for ref in values)
+            )
+        )
+    )
+    if not refs and conversation.messages:
+        refs = (conversation.messages[0].evidence_ref,)
+    identity_seed = {
+        "conversation": conversation.to_dict(),
+        "scan_spec_hash": scan_spec_hash,
+        "discovery_mode": "corpus_wide",
+        "signal_extractor": SIGNAL_EXTRACTOR_VERSION,
+        "workflow_scorer": SCORER_VERSION,
+    }
+    candidate_id = f"candidate-{canonical_hash(identity_seed).removeprefix('sha256:')[:16]}"
+    base = {
+        "candidate_id": candidate_id,
+        "pseudonymous_conversation_id": conversation.conversation_id,
+        "score": scored.score,
+        "signals": signals.to_dict(),
+        "reasons": list(scored.reasons),
+        "evidence_refs": list(refs),
+        "context_status": "explicit" if signals.human_intent_refs else "observed",
+        "versions": {
+            "signal_extractor": SIGNAL_EXTRACTOR_VERSION,
+            "workflow_scorer": SCORER_VERSION,
+        },
+        "scan_spec_hash": scan_spec_hash,
+        "discovery_mode": "corpus_wide",
+        "corpus_conversation_id": conversation.conversation_id,
+        "identity_kind": "corpus_identity_not_pseudonymous",
+    }
+    return ConversationCandidate(
+        candidate_id=candidate_id,
+        pseudonymous_conversation_id=conversation.conversation_id,
+        score=scored.score,
+        signals=signals,
+        reasons=scored.reasons,
+        evidence_refs=refs,
+        context_status=base["context_status"],
+        candidate_hash=canonical_hash(base),
+        corpus_conversation_id=conversation.conversation_id,
+        identity_kind="corpus_identity_not_pseudonymous",
+    )
+
+
+def derive_corpus_wide_candidates(
+    conversations: tuple[CorpusConversation, ...],
+    weights: dict[str, float],
+    *,
+    scan_spec_hash: str,
+) -> tuple[ConversationCandidate, ...]:
+    """Rank every conversation diagnostically; callers must not use rank as scope."""
+    return tuple(
+        sorted(
+            (
+                derive_corpus_wide_candidate(
+                    conversation,
+                    weights,
+                    scan_spec_hash=scan_spec_hash,
+                )
+                for conversation in conversations
+            ),
+            key=lambda candidate: (-candidate.score, candidate.pseudonymous_conversation_id),
+        )
+    )

@@ -1,0 +1,28 @@
+{
+  "config_id": "deterministic-workflow-derivation",
+  "version": "1.0.0",
+  "mode": "proposal_only",
+  "eligible_assessment_statuses": ["proposed", "approved"],
+  "minimum_supporting_occurrences": 2,
+  "minimum_distinct_conversations": 2,
+  "minimum_shared_guided_gestures": 1,
+  "require_all_supporting_occurrences_workflow_signal": true,
+  "gesture_order": ["draft_instruction"],
+  "gesture_templates": {
+    "draft_instruction": {
+      "action": "draft_instruction",
+      "description": "Draft an instruction artifact from supplied synthetic-safe context.",
+      "inputs": ["instruction_context"],
+      "outputs": ["draft_instruction_artifact"],
+      "constraints": ["human_must_verify_source_context_and_constraints"]
+    }
+  },
+  "base_constraints": [
+    "proposal_only_until_version_targeted_human_review",
+    "synthetic_fixture_evidence_only",
+    "safe_demo_mode_required",
+    "no_external_writes",
+    "no_provider_calls"
+  ],
+  "tie_breaker": "gesture_order_then_lexicographic"
+}

@@ -123,6 +123,22 @@ the cluster-based public `CorpusApproval`. The resulting lineage ends at
 `ComparableOccurrence`; later Core, provider, promotion, and Obsidian surfaces
 remain unavailable. Only public synthetic fixtures have exercised this code.
 
+## Public corpus-wide analysis boundary
+
+The corpus-wide runner accepts only the repository's supported synthetic
+Parser-shaped contract under `safe_demo_mode`. Its explicit
+`CorpusAnalysisApproval` grants local deterministic analysis of all
+conversations and keeps model-processing, public-demo, and repository
+permissions false. Diagnostic candidate rank and clusters do not reduce the
+approved evidence scope.
+
+The runner reads no private pack and invokes no provider. It keeps the complete
+pipeline in memory and atomically publishes only its closed 13-file layout to a
+new absolute directory outside the repository. Symlinked paths, existing
+destinations, internal outputs, unsupported lanes/formats, and missing local
+approval fail closed. WorkflowCandidates are configured proposals only; they
+are neither reviewed nor approved and cannot produce skills or external writes.
+
 ## Incident response
 
 If private data is staged or committed:

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cpf:corpus-analysis-approval:1.0.0",
+  "title": "CorpusAnalysisApproval",
+  "type": "object",
+  "required": ["approval_id", "pack_id", "pack_source_hash", "corpus_content_hash", "source_class", "scope", "permissions", "approved_at", "approval_hash", "contract_version"],
+  "properties": {
+    "approval_id": {"type": "string", "minLength": 1},
+    "pack_id": {"type": "string", "minLength": 1},
+    "pack_source_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "corpus_content_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "source_class": {"const": "synthetic"},
+    "scope": {"const": "all_conversations"},
+    "permissions": {
+      "type": "object",
+      "required": ["approved_for_local_analysis", "approved_for_model_processing", "approved_for_public_demo", "approved_for_repository"],
+      "properties": {
+        "approved_for_local_analysis": {"const": true},
+        "approved_for_model_processing": {"const": false},
+        "approved_for_public_demo": {"const": false},
+        "approved_for_repository": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "approved_at": {"type": "string", "format": "date-time"},
+    "approval_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "contract_version": {"const": "corpus-analysis-approval/1.0.0"}
+  },
+  "additionalProperties": false
+}

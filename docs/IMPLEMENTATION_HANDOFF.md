@@ -2,7 +2,7 @@
 
 ## Current state
 
-The autonomous lab scaffold exists with contracts, versioned configuration, static reference profiles, synthetic fixtures, package boundaries, security scanner, public/private tests, CI policy, and Build Week documentation. Functional Atlas, Core, providers, Streamlit UI, exports, projections, and Action Preview are not yet implemented.
+The repository now contains deterministic public Atlas/Core milestones, the reviewed-Core boundaries, and a corpus-wide synthetic runner through proposed WorkflowCandidates. The corpus-wide path is question-free, approval-gated for local analysis, keeps intermediate objects in memory, and uses configured workflow-step templates. Providers, Streamlit UI, workflow approval, skills, functional promotion, and Action Preview remain unimplemented.
 
 ## Canonical product chain
 
@@ -41,6 +41,18 @@ ForensicEvidence → local corpus scan → work signals → ConversationCandidat
 6. Freeze a synthetic evidence slice before implementing episode extraction.
 
 Do not start with Streamlit or the live provider. The first milestone is a deterministic CLI-level path that passes public tests and the anti-leak scanner.
+
+## Corpus-wide public runner
+
+The added parallel entrypoint is
+`conversation_pattern_forge.corpus_discovery_pipeline`. It consumes only the
+supported synthetic Parser-shaped pack, requires `CorpusAnalysisApproval` for
+all conversations, and derives diagnostic Atlas candidates/clusters without a
+question. The entire approved pack—not a top-ranked subset—flows in memory
+through freeze, Episodes, Occurrences, Patterns, Assessments, and configured
+proposal-only WorkflowCandidates. The next product boundary is a distinct
+version-targeted human `ReviewDecision`; do not infer approval or continue into
+SkillCandidate.
 
 ## Thread and provenance discipline
 

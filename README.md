@@ -16,9 +16,9 @@ episodes.
 
 The third deterministic milestone compares eligible occurrences with versioned feature weights, lightweight TF-IDF, explicit structural agreements, a required shared guided gesture, and policy thresholds. It emits `RecurringPattern` only when at least two distinct conversations qualify and preserves every pairwise score and exclusion reason for inspection.
 
-The fourth milestone creates versioned `PatternAssessment` proposals with Pydantic validation and offline synthetic rules. Every assessment exposes its rule checks, supporting evidence IDs, input hash, uncertainties, and synthetic provenance. A `workflow` route remains a proposal only and does not create or approve a workflow.
+The fourth milestone creates versioned `PatternAssessment` proposals with Pydantic validation and offline synthetic rules. Every assessment exposes its rule checks, supporting evidence IDs, input hash, uncertainties, and synthetic provenance. A parallel corpus-wide public runner can now derive a `proposal_only` WorkflowCandidate when the exact assessment → pattern → occurrence lineage passes versioned deterministic rules. Step content comes from configured gesture templates; it is not freely discovered or human-approved.
 
-The implementation deliberately stops before WorkflowCandidate, the later canonical `ReviewDecision`, skill eligibility/candidates, functional promotion, Action Preview, live or replay providers, or Streamlit. A separate synthetic Atlas-stage candidate review ledger is implemented; it does not approve workflows or replace downstream review. Schema examples for later components validate contracts only and are not runtime results.
+The implementation deliberately stops before the later canonical `ReviewDecision`, approved workflows, skill eligibility/candidates, functional promotion, Action Preview, live or replay providers, or Streamlit. A separate synthetic Atlas-stage candidate review ledger is implemented; it does not approve workflows or replace downstream review.
 
 ## System boundaries
 
@@ -177,6 +177,33 @@ review receipt and approval, one or more frozen slices, `episodes.jsonl`,
 `comparable_occurrences.jsonl`, and a hash/lineage summary. It does not read the
 historical downstream fixtures, infer an Obsidian vault, or continue to Pattern,
 Assessment, Workflow, Skill, provider, or promotion output.
+
+## Corpus-wide pattern discovery
+
+The question-free public runner analyzes every conversation in one approved
+synthetic `CorpusPack`. Atlas candidates and exploratory clusters are diagnostic
+only: ranking never filters the frozen corpus. The pipeline keeps all objects in
+memory through `FrozenEvidenceSlice → Episode → ComparableOccurrence →
+RecurringPattern → PatternAssessment → proposed WorkflowCandidate`, then
+atomically writes exactly 13 deterministic artifacts to a new external directory:
+
+```bash
+PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.corpus_discovery_pipeline run \
+  --lane public-fixture \
+  --format parser-shaped-public/1.0.0 \
+  --input "$PWD/fixtures/synthetic/parser_pattern_discovery_pack" \
+  --output /private/tmp/cpf-corpus-discovery \
+  --approved-for-local-analysis \
+  --approved-at 2026-07-19T00:00:00Z \
+  --segmentation-version 1.0.0
+```
+
+`CorpusAnalysisApproval` is distinct from candidate selection and authorizes
+only deterministic local analysis of all synthetic conversations. It keeps
+model, public-demo, and repository permissions false. Workflow output remains a
+configured proposal: no workflow review, approval, skill, provider, promotion,
+or external-system write occurs.
 
 ```bash
 python3.12 -m venv .venv

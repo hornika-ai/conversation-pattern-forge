@@ -110,12 +110,12 @@ def test_pydantic_contract_requires_two_unique_supporting_occurrences(root_dir):
         VersionedPatternAssessment.model_validate(duplicate)
 
 
-def test_assessment_does_not_implement_or_approve_workflow(root_dir):
+def test_assessment_does_not_approve_workflow(root_dir):
     assessment = run_assessment_milestone(root_dir).assessments[0]
 
     assert assessment.primary_route == "workflow"
     assert assessment.status != "approved"
-    assert WORKFLOW_STATUS == "not_implemented"
+    assert WORKFLOW_STATUS == "implemented_synthetic_corpus_discovery"
 
 
 def test_checked_in_assessment_outputs_match_fresh_render(root_dir):

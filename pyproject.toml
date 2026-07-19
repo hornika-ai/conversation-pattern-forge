@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "conversation-pattern-forge"
-version = "0.4.0"
+version = "0.6.0"
 description = "Build Week scaffold for evidence-grounded conversation pattern discovery and controlled promotion."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -15,8 +15,10 @@ pattern-independent `ComparableOccurrence` normalization. Historical synthetic
 runners separately retain deterministic `RecurringPattern` detection and
 offline `PatternAssessment` proposals as regression milestones. The reviewed
 Core entrypoint intentionally stops at occurrences; the later canonical
-`ReviewDecision`, workflows, skills, live/replay providers, UI, and functional
-promotion remain unimplemented. Functional progress is recorded in
+`ReviewDecision`, approved workflows, skills, live/replay providers, UI, and functional
+promotion remain unimplemented. A parallel question-free corpus runner now
+reaches configured, proposal-only WorkflowCandidates without changing that
+human-review boundary. Functional progress is recorded in
 `BUILD_WEEK_LOG.md`.
 
 ## Question-driven Parser public vertical slice
@@ -183,6 +185,30 @@ those objects. The run manifest exposes continuous IDs and hashes from
 DiscoveryRequest through occurrences. The entrypoint deliberately has no path
 to RecurringPattern, PatternAssessment, WorkflowCandidate, ReviewDecision,
 Skill, provider, or Obsidian writing.
+
+## Corpus-wide discovery and proposed workflows
+
+`corpus_discovery_pipeline` is parallel to the question-driven review paths. It
+requires an explicit `CorpusAnalysisApproval` for `all_conversations`; this
+approval is not a `CorpusApproval`, candidate selection, or workflow decision.
+Atlas signals, scores, candidates, and `pattern_claimed: false` clusters are
+computed over the whole pack for diagnosis, while the complete approved corpus
+enters one deterministic `FrozenEvidenceSlice` regardless of rank.
+
+The runner then passes current in-memory objects directly through Episodes,
+ComparableOccurrences, recurrence detection, and PatternAssessment. It never
+reloads the checked-in milestone replay artifacts. Workflow derivation verifies
+the exact assessment, source pattern, and supporting occurrence set, requires at
+least two distinct workflow-signal occurrences, recomputes the shared gesture
+intersection, and refuses any gesture without a configured template. The only
+current template is `draft_instruction`; each generated step reports
+`configured_gesture_template` and retains all supporting occurrence IDs.
+
+The closed public CLI writes 13 files atomically to a new external directory.
+It requires `safe_demo_mode`, the public fixture lane, the supported synthetic
+Parser-shaped format, and explicit local-analysis approval. WorkflowCandidates
+remain `proposed`; no `ReviewDecision`, ApprovedWorkflow, skill, provider,
+Obsidian write, or promotion path is available from this runner.
 
 ## Private validation entry boundary, public-fixture proof only
 

@@ -1,8 +1,8 @@
 """Representative synthetic objects for validating every versioned contract.
 
-Objects for post-milestone components are contract examples only. They do not
-claim that Episode, pattern, workflow, skill, promotion, or Action Preview
-behavior has been implemented.
+Objects not produced by the active public milestones remain contract examples
+only. A representative object validates schema shape; it is never evidence of a
+review, approval, provider call, skill, promotion, or Action Preview execution.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from conversation_pattern_forge.milestone import MilestoneResult
+from conversation_pattern_forge.serialization import canonical_hash
 
 
 HASH = "sha256:" + "0" * 64
@@ -22,6 +23,25 @@ def representative_schema_objects(root: Path, result: MilestoneResult) -> dict[s
     candidate = sorted(result.candidates, key=lambda item: item.candidate_id)[0]
     provider_capture = json.loads(
         (root / "fixtures/synthetic/provider_capture.synthetic.json").read_text(encoding="utf-8")
+    )
+    corpus_analysis_approval = {
+        "approval_id": "schema-example-corpus-analysis-approval",
+        "pack_id": "schema-example-pack",
+        "pack_source_hash": HASH,
+        "corpus_content_hash": HASH,
+        "source_class": "synthetic",
+        "scope": "all_conversations",
+        "permissions": {
+            "approved_for_local_analysis": True,
+            "approved_for_model_processing": False,
+            "approved_for_public_demo": False,
+            "approved_for_repository": False,
+        },
+        "approved_at": NOW,
+        "contract_version": "corpus-analysis-approval/1.0.0",
+    }
+    corpus_analysis_approval["approval_hash"] = canonical_hash(
+        corpus_analysis_approval
     )
     return {
         "action_preview.schema.json": {
@@ -47,6 +67,7 @@ def representative_schema_objects(root: Path, result: MilestoneResult) -> dict[s
         },
         "conversation_candidate.schema.json": candidate.to_dict(),
         "corpus_approval.schema.json": result.approval.to_dict(),
+        "corpus_analysis_approval.schema.json": corpus_analysis_approval,
         "discovery_request.schema.json": result.discovery_request.to_dict(),
         "drill_down_state.schema.json": result.drill_down.to_dict(),
         "episode.schema.json": {
@@ -199,10 +220,32 @@ def representative_schema_objects(root: Path, result: MilestoneResult) -> dict[s
             "version": 1,
             "assessment_id": "schema-example-assessment",
             "assessment_version": 1,
-            "steps": [{"status": "contract_example_only"}],
-            "inputs": [],
-            "outputs": [],
-            "constraints": ["Component not implemented."],
+            "source_pattern_id": "schema-example-pattern",
+            "supporting_occurrence_ids": [
+                "schema-example-occurrence-1",
+                "schema-example-occurrence-2",
+            ],
+            "derivation_version": "schema-example/1.0.0",
+            "input_hash": HASH,
+            "steps": [
+                {
+                    "step_id": "step-01-draft-instruction",
+                    "sequence": 1,
+                    "action": "draft_instruction",
+                    "description": "Configured contract example.",
+                    "input_refs": ["instruction_context"],
+                    "output_refs": ["draft_instruction_artifact"],
+                    "evidence_occurrence_ids": [
+                        "schema-example-occurrence-1",
+                        "schema-example-occurrence-2",
+                    ],
+                    "execution_mode": "proposal_only",
+                    "step_source": "configured_gesture_template",
+                }
+            ],
+            "inputs": ["instruction_context"],
+            "outputs": ["draft_instruction_artifact"],
+            "constraints": ["Contract example only."],
             "status": "proposed",
         },
     }

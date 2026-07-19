@@ -1,0 +1,6 @@
+{"content":"Draft an instruction prompt for the renderer, compare options, and produce an output.","conversation_id":"corpus-demo-alpha","message_id":"alpha-user-1","position":0,"role":"user"}
+{"content":"I will draft the instruction result for review.","conversation_id":"corpus-demo-alpha","message_id":"alpha-assistant-1","position":1,"role":"assistant"}
+{"content":"Draft an instruction prompt for the renderer, preserve continuity, and produce an output.","conversation_id":"corpus-demo-beta","message_id":"beta-user-1","position":0,"role":"user"}
+{"content":"I will draft the instruction result for review.","conversation_id":"corpus-demo-beta","message_id":"beta-assistant-1","position":1,"role":"assistant"}
+{"content":"Reference notes about a synthetic media context.","conversation_id":"corpus-demo-context","message_id":"context-user-1","position":0,"role":"user"}
+{"content":"The context remains available for inspection.","conversation_id":"corpus-demo-context","message_id":"context-assistant-1","position":1,"role":"assistant"}
