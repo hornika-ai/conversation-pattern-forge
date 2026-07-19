@@ -177,6 +177,31 @@ run-scoped HMAC-SHA-256 pseudonyms; the reversible source mapping and generated
 run secret remain in the restricted `secrets/` zone. The aggregate scan console
 does not print the question, message text, source identities, mapping, or paths.
 
+The review preview for that ranking is a separate projection of the verified
+run, not another scan. It preserves the published pseudonymous IDs, ordering,
+scores, reasons, and evidence references. The exact question is accepted only as
+display text after its run-scoped HMAC is compared with the committed run
+binding. All three opt-ins are required again before either the pack or run is
+accessed:
+
+```bash
+CPF_PRIVATE_VALIDATION=1 PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.private_review_preview \
+  --lane private-validation \
+  --confirm-private-validation \
+  --input /private/tmp/example-parser-v14-pack \
+  --run-dir /private/tmp/example-private-ranking-run \
+  --output /private/tmp/example-private-review-preview \
+  --question "Find the synthetic alpha request"
+```
+
+The output is a new external `0700` directory containing only the `0600` file
+`candidate-review-preview.md`. The projection reads the restricted mapping only
+to bind ranked pseudonyms to the producer-owned note locator; it never copies
+that mapping, source identities, message payloads, absolute paths, or the run
+secret. It creates no review event and does not mark any candidate inspected,
+classified, selected, rejected, or approved.
+
 A separately gated inspection command reveals only the synthetic evidence of
 one explicit candidate and does not record or infer that a human inspected it:
 

@@ -170,6 +170,27 @@ separate inspect operation verifies pack fingerprint and run integrity, resolves
 only one explicit candidate, and never changes `inspected_candidate_ids`, selects
 a candidate, confirms human inspection, or creates approval.
 
+The canonical private review-preview handoff consumes that same completed run.
+It does not compile the question, derive candidates, build an index, or invoke a
+scan runner. The already published candidate artifact is the sole ranking
+authority, so pseudonymous candidate IDs, ordering, scores, reasons, and evidence
+references remain unchanged. Distinct scans with different `source_class`
+provenance intentionally retain distinct `ScanSpec` and candidate identities.
+
+Projection repeats the triple opt-in, verifies the complete run and pack
+fingerprint, and compares a run-scoped HMAC of the display question with the
+question binding in the run before reading the pack. Only then may the restricted
+mapping bind ranked pseudonyms to source conversations for the producer-owned
+note locator. The mapping and source identities never enter the Markdown or
+console report. A new external, closed, atomic `0700`/`0600` output contains only
+`candidate-review-preview.md`. The completed ranking run and its artifacts are
+verified and remain unchanged; CPF rechecks the Parser pack semantic fingerprint,
+resolves required locators at projection time, and does not mutate the pack. It
+does not guarantee detection of every later external modification to
+navigation-only notes; that concurrency monitoring is outside this vertical
+slice. The projection begins no review ledger and leaves every candidate
+`inspection_required`, uninspected, unclassified, unselected, and unapproved.
+
 This boundary is validated only against external copies of the upstream public
 synthetic example. It proves controls and data flow, not relevance on a personal
 corpus. `PseudonymousIdentity` in the generic public corpus API remains the

@@ -130,6 +130,34 @@ provider result. The external preview is not an Obsidian write or synchronizatio
 surface. Its pack-relative links still require a future writer to choose the
 correct vault-relative base.
 
+## Canonical private-ranking projection boundary
+
+`python -m conversation_pattern_forge.private_review_preview` is a separately
+triple-gated projection entrypoint for an already completed private-validation
+run. It is implemented and tested only with an external copy of the public
+synthetic Parser V1.4 fixture. It accepts the same explicit pack, the existing
+run directory, a new external output directory, and the exact question as
+renderer-only display text.
+
+The run's pseudonymous candidate artifact is the sole ranking source. The
+projection does not call the question compiler, Atlas candidate derivation, or
+either public or private scan runner. It preserves candidate IDs, order, scores,
+reasons, evidence references, and `inspection_required` state exactly. Separate
+scans keep separate identities when their `source_class` provenance differs.
+
+Before pack access, the projection verifies the complete run and compares the
+display question's run-scoped HMAC with the existing keyed run binding. The
+restricted mapping is then used only in memory to connect each ranked candidate
+to the official Parser note locator. No mapping, source identity, message
+payload, absolute path, secret, or keyed question digest is rendered. Output is
+published atomically as the single external file
+`candidate-review-preview.md`, with `0700` directory and `0600` file modes.
+
+This projection starts no `CandidateReviewLedger`, creates no event, and records
+no inspection, classification, selection, rejection, receipt, approval, or
+frozen evidence. It is a presentation of one immutable ranking, not a second
+scan and not Obsidian synchronization.
+
 ## Canonical Core lineage
 
 The review loop preserves the existing product chain:

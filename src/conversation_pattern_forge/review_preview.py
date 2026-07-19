@@ -15,6 +15,7 @@ from typing import Any
 from conversation_pattern_forge.adapters.parser_pack_v14 import (
     ADAPTER_VERSION,
     ParserPackV14Error,
+    ParserPackV14Raw,
     read_parser_pack_v14,
 )
 from conversation_pattern_forge.adapters.parser_pack_v14_normalizer import (
@@ -178,6 +179,69 @@ class PublicReviewPreviewResult:
         }
 
 
+def project_public_review_preview(
+    *,
+    raw_pack: ParserPackV14Raw,
+    scan: PublicVerticalSliceResult,
+    input_directory: Path,
+    display_question: str,
+    top_k: int,
+) -> PublicReviewPreviewResult:
+    """Project one already-calculated public scan without invoking Atlas again."""
+    _validate_top_k(top_k)
+    normalized_question = _validate_question(display_question)
+    if scan.request.human_request != normalized_question:
+        raise _fail("display_question_does_not_match_scan")
+    candidates = scan.candidates[:top_k]
+    if not candidates:
+        raise _fail("no_candidates")
+    locator = ParserConversationNoteLocator(raw_pack)
+    note_links = tuple(
+        resolve_candidate_note(
+            candidate,
+            scan.pack,
+            locator,
+            pack_root=input_directory,
+        )
+        for candidate in candidates
+    )
+    session = ReviewSession.create(
+        scan_run_id=scan.scan_run.scan_run_id,
+        scan_result_hash=scan.scan_run.result_hash,
+        discovery_request_id=scan.request.request_id,
+        ordered_candidate_ids=tuple(candidate.candidate_id for candidate in candidates),
+        created_at=scan.request.created_at,
+    )
+    ledger = CandidateReviewLedger(session=session)
+    states = ledger.effective_states()
+    if ledger.events or any(
+        state.state is not EffectiveCandidateState.DISCOVERED or state.inspected
+        for state in states
+    ):
+        raise _fail("review_state_mutation_refused")
+    drill_down_statuses = _inspection_statuses(scan, candidates)
+    markdown = render_candidate_review_markdown(
+        session,
+        candidates,
+        states,
+        note_links,
+        ledger_hash=ledger.ledger_hash,
+        display_question=normalized_question,
+        drill_down_statuses=drill_down_statuses,
+    )
+    content_hash = "sha256:" + hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+    return PublicReviewPreviewResult(
+        scan=scan,
+        candidates=candidates,
+        session=session,
+        ledger=ledger,
+        note_links=note_links,
+        drill_down_statuses=drill_down_statuses,
+        markdown=markdown,
+        content_hash=content_hash,
+    )
+
+
 def build_public_review_preview(
     input_directory: Path,
     question: str,
@@ -200,42 +264,12 @@ def build_public_review_preview(
             adapter_version=ADAPTER_VERSION,
             normalizer_version=NORMALIZER_VERSION,
         )
-        candidates = scan.candidates[:top_k]
-        if not candidates:
-            raise _fail("no_candidates")
-        locator = ParserConversationNoteLocator(raw_pack)
-        note_links = tuple(
-            resolve_candidate_note(
-                candidate,
-                scan.pack,
-                locator,
-                pack_root=input_directory,
-            )
-            for candidate in candidates
-        )
-        session = ReviewSession.create(
-            scan_run_id=scan.scan_run.scan_run_id,
-            scan_result_hash=scan.scan_run.result_hash,
-            discovery_request_id=scan.request.request_id,
-            ordered_candidate_ids=tuple(candidate.candidate_id for candidate in candidates),
-            created_at=scan.request.created_at,
-        )
-        ledger = CandidateReviewLedger(session=session)
-        states = ledger.effective_states()
-        if ledger.events or any(
-            state.state is not EffectiveCandidateState.DISCOVERED or state.inspected
-            for state in states
-        ):
-            raise _fail("review_state_mutation_refused")
-        drill_down_statuses = _inspection_statuses(scan, candidates)
-        markdown = render_candidate_review_markdown(
-            session,
-            candidates,
-            states,
-            note_links,
-            ledger_hash=ledger.ledger_hash,
+        return project_public_review_preview(
+            raw_pack=raw_pack,
+            scan=scan,
+            input_directory=input_directory,
             display_question=display_question,
-            drill_down_statuses=drill_down_statuses,
+            top_k=top_k,
         )
     except PublicReviewPreviewError:
         raise
@@ -245,17 +279,6 @@ def build_public_review_preview(
         raise
     except (OSError, ValueError) as error:
         raise _fail("build_failed") from error
-    content_hash = "sha256:" + hashlib.sha256(markdown.encode("utf-8")).hexdigest()
-    return PublicReviewPreviewResult(
-        scan=scan,
-        candidates=candidates,
-        session=session,
-        ledger=ledger,
-        note_links=note_links,
-        drill_down_statuses=drill_down_statuses,
-        markdown=markdown,
-        content_hash=content_hash,
-    )
 
 
 def _publish_preview(result: PublicReviewPreviewResult, output: Path) -> None:

@@ -308,3 +308,33 @@ Future entries must record user decisions, Codex contributions, real functionali
   network call, stage, commit, or push was used. Real Obsidian path-base
   selection, writing, synchronization, and private execution remain
   unimplemented and unauthorized in the Public Build Lane.
+
+## 2026-07-19 — Canonical private ranking to review-preview handoff
+
+- Reproduced on an external copy of the public Parser V1.4 synthetic fixture
+  that `source_class` is the first intentional divergence between synthetic and
+  private-validation `ScanSpec` hashes and candidate identities. Conversation
+  order, scores, reasons, and evidence references remained equal; provenance was
+  not removed from any hash.
+- Added a triple-gated, calculation-free projection of one existing verified
+  private-validation run. It preserves the published pseudonymous candidate IDs,
+  order, scores, reasons, evidence references, versions, and
+  `inspection_required` state instead of recompiling or rescoring the question.
+- Bound renderer-only display text to the existing ranking with the run-scoped
+  HMAC question commitment before pack access. The verified restricted mapping
+  is used only in memory to resolve ranked candidates through the official
+  Parser note locator and is never copied into the preview or console.
+- Added external three-path guards, verified immutable run artifacts and a
+  semantic pack-fingerprint recheck, atomic one-file publication, `0700`/`0600`
+  permissions, and state-neutral results with zero review events, no confirmed
+  inspection, no selection, no approval, and no provider call.
+- Refactored the Markdown layer to accept an already-ranked projection while
+  preserving the existing public synthetic preview behavior and deterministic
+  output.
+- Verified 91 targeted reader/boundary/review/preview tests and 194 complete
+  public tests. The anti-leak scanner inspected 282 repository files;
+  `pip check` and `git diff --check` passed.
+- No private pack, private run, real question, source identity, mapping, message
+  payload, Parser or Obsidian write, provider, network call, private test, stage,
+  commit, or push was used. Real private retrieval and review remain unexecuted
+  and require a fresh separately authorized Private Validation Lane session.

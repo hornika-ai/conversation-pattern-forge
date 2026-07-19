@@ -63,6 +63,29 @@ does not record human inspection, mutate a review ledger, approve a corpus, or
 write to Parser or Obsidian. This public command is not authorized for a private
 pack and does not replace the separately gated Private Validation Lane.
 
+## Canonical private-ranking review projection
+
+The private review-preview boundary projects one already verified ranking and
+never rescans the pack. It repeats all three private-validation opt-ins before
+path access. Input pack, completed run, and new output must be absolute external
+plain directories, mutually distinct and non-overlapping, with no symlink
+component. Publication is atomic and closed to one `0600` Markdown file inside a
+new `0700` directory.
+
+The display question is accepted by the renderer only after its run-scoped HMAC
+matches the keyed question binding in the verified run. The keyed digest itself
+is not rendered. The restricted mapping is used only after verification to bind
+ranked pseudonyms to the official Parser note locator; it is never copied or
+printed. The preview and console contain no mapping, source identity, message
+payload, absolute path, secret, provider result, or standalone deterministic
+question fingerprint.
+
+Projection preserves the exact published pseudonymous ranking and starts no
+review ledger. It cannot confirm inspection, classify, select, reject, approve,
+freeze, or promote a candidate. The implementation has been exercised only on
+external copies of the public synthetic contract fixture; real use still
+requires a separately authorized Private Validation Lane session.
+
 ## Incident response
 
 If private data is staged or committed:

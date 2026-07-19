@@ -37,3 +37,12 @@ Only a second triple-gated command may resolve the evidence of one chosen
 candidate, and it does not mutate inspection state or infer approval. Removing
 the external mapping prevents resolution but does not turn the pseudonyms into
 an anonymization guarantee.
+
+A separate triple-gated review projection may consume the same verified run.
+It compares the renderer-only display question with the existing run-scoped HMAC
+binding, then uses the restricted mapping only in memory to resolve official
+Parser note locations for the ranked candidates. The output is a new external
+`0700` directory containing one `0600` Markdown file. It does not copy the
+mapping, source IDs, message content, run secret, keyed question digest, or
+absolute paths, and it creates no review event or approval state. The ranking
+artifact remains authoritative; projection never performs a second scan.
