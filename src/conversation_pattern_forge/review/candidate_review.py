@@ -145,6 +145,28 @@ class ReviewSession:
             "contract_version": self.contract_version,
         }
 
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "ReviewSession":
+        required = {
+            "review_session_id",
+            "scan_run_id",
+            "scan_result_hash",
+            "discovery_request_id",
+            "ordered_candidate_ids",
+            "created_at",
+            "source_class",
+            "safe_demo_mode",
+            "contract_version",
+        }
+        if set(value) != required:
+            raise ValueError("review session serialization has unexpected fields")
+        return cls(
+            **{
+                **value,
+                "ordered_candidate_ids": tuple(value["ordered_candidate_ids"]),
+            }
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class CandidateReviewEvent:
@@ -211,6 +233,43 @@ class CandidateReviewEvent:
 
     def verify_hash(self) -> bool:
         return self.event_hash == canonical_hash(self.hash_payload())
+
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "CandidateReviewEvent":
+        required = {
+            "event_id",
+            "review_session_id",
+            "sequence",
+            "candidate_id",
+            "action",
+            "classification",
+            "recorded_at",
+            "previous_event_hash",
+            "event_hash",
+            "human_rationale",
+            "contract_version",
+        }
+        if set(value) != required:
+            raise ValueError("candidate review event serialization has unexpected fields")
+        try:
+            action = CandidateReviewAction(value["action"])
+            classification = (
+                ReviewClassification(value["classification"])
+                if value["classification"] is not None
+                else None
+            )
+        except ValueError as error:
+            raise ValueError("candidate review event uses an unknown vocabulary value") from error
+        event = cls(
+            **{
+                **value,
+                "action": action,
+                "classification": classification,
+            }
+        )
+        if not event.verify_hash():
+            raise ValueError("candidate review event hash mismatch")
+        return event
 
     @classmethod
     def create(
@@ -424,6 +483,18 @@ class CandidateReviewLedger:
             "events": [event.to_dict() for event in self.events],
             "ledger_hash": self.ledger_hash,
         }
+
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "CandidateReviewLedger":
+        if set(value) != {"session", "events", "ledger_hash"}:
+            raise ValueError("candidate review ledger serialization has unexpected fields")
+        session = ReviewSession.from_dict(value["session"])
+        events = tuple(CandidateReviewEvent.from_dict(item) for item in value["events"])
+        ledger = cls(session=session, events=events)
+        ledger.verify_integrity()
+        if value["ledger_hash"] != ledger.ledger_hash:
+            raise ValueError("candidate review ledger declared hash mismatch")
+        return ledger
 
     def append(
         self,

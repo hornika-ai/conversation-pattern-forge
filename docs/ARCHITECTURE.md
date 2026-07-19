@@ -8,7 +8,16 @@ Conversation Pattern Forge is one autonomous lab with three internal components:
 
 The forensic Parser is the only MVP corpus provider. Runtime processing begins at `FrozenEvidenceSlice`, never at the raw export. External systems remain references or future destinations and are never written by the MVP.
 
-The Public Build Lane currently implements the deterministic Corpus Atlas path through `FrozenEvidenceSlice`, message-bounded `Episode` extraction, pattern-independent `ComparableOccurrence` normalization, inspectable deterministic `RecurringPattern` detection, and versioned offline synthetic `PatternAssessment` proposals. It also implements a synthetic Atlas-stage candidate review ledger and transcript-free Markdown projection. The later canonical `ReviewDecision`, workflows, skills, live/replay providers, UI, and functional promotion remain unimplemented. Functional progress is recorded in `BUILD_WEEK_LOG.md`.
+The Public Build Lane currently implements the deterministic Corpus Atlas path
+through an explicit candidate review ledger, `CorpusApproval`, current-run
+`FrozenEvidenceSlice`, message-bounded `Episode` extraction, and
+pattern-independent `ComparableOccurrence` normalization. Historical synthetic
+runners separately retain deterministic `RecurringPattern` detection and
+offline `PatternAssessment` proposals as regression milestones. The reviewed
+Core entrypoint intentionally stops at occurrences; the later canonical
+`ReviewDecision`, workflows, skills, live/replay providers, UI, and functional
+promotion remain unimplemented. Functional progress is recorded in
+`BUILD_WEEK_LOG.md`.
 
 ## Question-driven Parser public vertical slice
 
@@ -75,10 +84,13 @@ The identity layers are explicit:
    resolves exactly once.
 4. `PseudonymousIdentity` has status `not_implemented` in this public slice.
 
-The V1.4 public route enters the same question-driven Atlas and still terminates
-at `inspection_required`. It emits the same eight public artifacts and never
-creates approval, frozen evidence, Core, pattern, workflow, skill, provider, UI,
-or promotion results. The contract alignment decision remains
+The base V1.4 public scan route enters the same question-driven Atlas and still
+terminates at `inspection_required`. A separate resumable reviewed-Core route
+may advance only after explicit hash-chained inspection, classification,
+selection, and local-analysis approval; it then stops at ComparableOccurrence.
+The base scan still emits the same eight public artifacts and never creates
+approval, frozen evidence, Core, pattern, workflow, skill, provider, UI, or
+promotion results. The contract alignment decision remains
 **B. NORMALIZATION LAYER REQUIRED**, now implemented only for public synthetic
 consumer validation. Private retrieval validation has not been executed.
 
@@ -143,6 +155,34 @@ or human event and creates no receipt, approval, frozen slice, Core, workflow,
 skill, provider, or promotion artifact. The resulting pack-relative note links
 are navigation references only; a future Obsidian writer still owns path-base
 selection, vault writing, and synchronization.
+
+### Resumable public reviewed-Core boundary
+
+`public_reviewed_core_slice` is a closed three-step composition of the existing
+public components. `prepare` performs the Parser read, normalization, question
+compilation, Atlas ranking/clustering, producer-locator resolution, empty
+`ReviewSession`, and preview exactly once. It persists the eight scan artifacts
+plus transcript-free note links, the session, empty ledger, and a hash manifest
+in a new external directory.
+
+`record-event` verifies the persisted artifact and scan-result hashes before
+appending one explicit `inspect`, `classify`, `select`, `reject`, or `reopen`
+event through `CandidateReviewLedger`. It regenerates only effective review
+state and creates no approval. `continue` revalidates the supplied synthetic
+Parser pack against the prepared source and corpus hashes, requires a selected
+state and a distinct `approved_for_local_analysis` decision, and then uses the
+existing review bridge to create `ReviewApprovalReceipt`, `CorpusApproval`, and
+`FrozenEvidenceSlice`.
+
+Frozen records retain the current normalized `CorpusMessage` surface. Episode
+extraction accepts that surface directly with resolvable
+`evidence://conversation/message` bounds while continuing to accept the old
+`fixture_version`/`message_ref` regression fixture. Episodes flow immediately
+to `ComparableOccurrence`; no checked-in downstream fixture is reread between
+those objects. The run manifest exposes continuous IDs and hashes from
+DiscoveryRequest through occurrences. The entrypoint deliberately has no path
+to RecurringPattern, PatternAssessment, WorkflowCandidate, ReviewDecision,
+Skill, provider, or Obsidian writing.
 
 ## Private validation entry boundary, public-fixture proof only
 

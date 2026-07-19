@@ -363,3 +363,31 @@ Future entries must record user decisions, Codex contributions, real functionali
   Parser or Obsidian access, provider, network call, stage, commit, or push was
   used. No artifact schema, contract bundle, component version, scoring, review,
   Core, Workflow, or Skill behavior changed.
+
+## 2026-07-19 — Public reviewed Core slice
+
+- Added one resumable public/synthetic entrypoint with bounded `prepare`,
+  `record-event`, and `continue` commands. It performs the committed Parser V1.4
+  reader/normalizer and question-driven Atlas once, persists a closed external
+  review run, and infers no human action.
+- `record-event` reloads and verifies the scan, session, ledger, candidates,
+  clusters, locator links, and artifact hashes before appending exactly one
+  event through the existing hash-chained `CandidateReviewLedger`. It creates no
+  implicit approval.
+- `continue` requires an effective selected state and a separate explicit
+  local-analysis approval, revalidates the same synthetic pack against the
+  prepared scan, and creates `ReviewApprovalReceipt`, `CorpusApproval`, and the
+  current-run `FrozenEvidenceSlice` through the existing review bridge.
+- Reconciled Episode extraction with current normalized `CorpusMessage` records.
+  Generic messages no longer require historical `fixture_version`,
+  `message_ref`, or `text` fields; episode bounds use resolvable `evidence://`
+  references. The historical frozen-slice fixture remains a green compatibility
+  regression.
+- Passed the FrozenEvidenceSlice directly to Episode extraction and then to
+  ComparableOccurrence normalization. The new orchestration has no read path to
+  checked-in frozen, episode, occurrence, recurring-pattern, or assessment
+  replay fixtures and no path to Pattern, Assessment, Workflow, Skill, provider,
+  or promotion output.
+- Verified 27 focused reviewed-Core/Episode/review tests and 221 complete public
+  tests before documentation. Final scanner and complete-suite counts are
+  recorded by the validation report for this uncommitted review unit.

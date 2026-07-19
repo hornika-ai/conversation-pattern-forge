@@ -197,3 +197,13 @@ Approving after a correction creates a new ledger hash and distinct approval
 lineage. Local-analysis permission is required to create the synthetic
 `FrozenEvidenceSlice`. Selection does not imply model processing, public demo,
 repository permission, workflow approval, skill eligibility, or promotion.
+
+The public synthetic `public_reviewed_core_slice` now executes this contract
+through `ComparableOccurrence` with three resumable commands. `prepare` starts
+with a ledger containing zero events; `record-event` appends only the explicit
+human action supplied by the caller; and `continue` refuses any state without a
+valid selection or without a separate `approved_for_local_analysis` flag. The
+resulting receipt binds the exact session and ledger hash, and the frozen slice
+is passed directly to Episode extraction. This executable boundary does not
+turn a rendered or linked candidate into an inspected candidate and does not
+implement Obsidian synchronization.

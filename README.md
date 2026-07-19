@@ -6,7 +6,13 @@ Conversation Pattern Forge is an autonomous OpenAI Build Week lab that maps work
 
 The Public Build Lane now implements a deterministic CLI-level Corpus Atlas slice over five synthetic conversations. It provides canonical serialization for `DiscoveryRequest`, `ScanSpec`, and `ScanRun`; an offline lexical index; guided signal extraction; inspectable candidate scoring; deterministic exploratory clustering; human drill-down state; separate corpus permissions; and a reproducible `FrozenEvidenceSlice` with candidate → cluster → approval lineage.
 
-The next bounded Core milestone consumes only that checked-in `FrozenEvidenceSlice`. It extracts message-bounded `Episode` objects from explicit user intentions and normalizes them into pattern-independent `ComparableOccurrence` objects. Context-only approved conversations remain visible but do not fabricate episodes.
+The historical bounded Core milestone consumes its checked-in
+`FrozenEvidenceSlice` as a regression replay. The current public reviewed-Core
+slice instead freezes normalized conversations selected in the active run and
+passes that `FrozenEvidenceSlice` directly to message-bounded `Episode`
+extraction and pattern-independent `ComparableOccurrence` normalization.
+Context-only approved conversations remain visible but do not fabricate
+episodes.
 
 The third deterministic milestone compares eligible occurrences with versioned feature weights, lightweight TF-IDF, explicit structural agreements, a required shared guided gesture, and policy thresholds. It emits `RecurringPattern` only when at least two distinct conversations qualify and preserves every pairwise score and exclusion reason for inspection.
 
@@ -118,6 +124,59 @@ note references. It contains no transcript, source identity mapping, absolute
 path, provider result, or standalone question fingerprint. The command does not
 write to Obsidian; a future writer must choose the correct vault-relative path
 base and handle synchronization.
+
+## Public reviewed Core slice
+
+The resumable public entrypoint closes the synthetic Atlas-to-Core junction
+without a downstream fixture replay. `prepare` performs one real Parser V1.4
+read, normalization, question-driven scan, locator resolution, empty review
+session, and Markdown projection into a new external run directory:
+
+```bash
+PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.public_reviewed_core_slice prepare \
+  --lane public-fixture \
+  --input /private/tmp/example-synthetic-parser-pack \
+  --question "Which synthetic conversations draft motion prompts?" \
+  --output /private/tmp/example-reviewed-core-run \
+  --top-k 10
+```
+
+Human actions are recorded one at a time with explicit candidate IDs and
+timestamps. No action is inferred, and classification remains distinct from
+selection:
+
+```bash
+PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.public_reviewed_core_slice record-event \
+  --lane public-fixture \
+  --run-dir /private/tmp/example-reviewed-core-run \
+  --candidate-id candidate-fictitious \
+  --action inspect \
+  --recorded-at 2026-07-19T10:00:00Z
+```
+
+After an explicit `inspect → classify → select` sequence, `continue` requires a
+separate local-analysis approval. It revalidates the same synthetic input pack,
+creates the receipt, approval, and current frozen slice, and stops after
+Episodes and ComparableOccurrences:
+
+```bash
+PYTHONPATH=src .venv/bin/python \
+  -m conversation_pattern_forge.public_reviewed_core_slice continue \
+  --lane public-fixture \
+  --input /private/tmp/example-synthetic-parser-pack \
+  --run-dir /private/tmp/example-reviewed-core-run \
+  --approved-for-local-analysis \
+  --approved-at 2026-07-19T10:03:00Z \
+  --segmentation-version 1.0.0
+```
+
+The closed run records scan artifacts, the session and hash-chained ledger,
+review receipt and approval, one or more frozen slices, `episodes.jsonl`,
+`comparable_occurrences.jsonl`, and a hash/lineage summary. It does not read the
+historical downstream fixtures, infer an Obsidian vault, or continue to Pattern,
+Assessment, Workflow, Skill, provider, or promotion output.
 
 ```bash
 python3.12 -m venv .venv

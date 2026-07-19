@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
-from conversation_pattern_forge.atlas.index import CorpusMessage, SyntheticConversation
+from conversation_pattern_forge.atlas.index import (
+    CorpusMessage as LegacyCorpusMessage,
+    SyntheticConversation,
+)
 from conversation_pattern_forge.atlas.signals import extract_signals
+from conversation_pattern_forge.corpus.models import (
+    CorpusConversation,
+    CorpusMessage,
+)
 from conversation_pattern_forge.privacy.frozen_slice import FrozenEvidenceSlice
 from conversation_pattern_forge.serialization import canonical_hash
 
@@ -49,32 +56,115 @@ class Episode:
         }
 
 
-def _conversation_from_record(record: dict[str, Any]) -> SyntheticConversation:
+EpisodeConversation = SyntheticConversation | CorpusConversation
+EpisodeMessage = LegacyCorpusMessage | CorpusMessage
+
+
+def _generic_message(value: dict[str, Any]) -> CorpusMessage:
+    """Rehydrate only the public normalized message surface needed by Core."""
+    return CorpusMessage(
+        message_id=value["message_id"],
+        conversation_id=value["conversation_id"],
+        role=value.get("role"),
+        content=value.get("content", ""),
+        position=value["position"],
+        created_at=value.get("created_at"),
+        updated_at=value.get("updated_at"),
+        parent_id=value.get("parent_id"),
+        child_ids=tuple(value.get("child_ids", ())),
+        content_type=value.get("content_type"),
+    )
+
+
+def _conversation_from_record(record: dict[str, Any]) -> EpisodeConversation:
+    """Accept the current normalized corpus contract and the historical fixture."""
+    messages = record.get("messages")
+    if not isinstance(messages, list) or not messages:
+        raise ValueError("frozen evidence record requires normalized messages")
+    if all(
+        isinstance(message, dict)
+        and {"message_id", "conversation_id", "role", "content", "position"}.issubset(
+            message
+        )
+        for message in messages
+    ):
+        conversation_id = record["pseudonymous_conversation_id"]
+        conversation = CorpusConversation(
+            conversation_id=conversation_id,
+            position=0,
+            source_class=record["source_class"],
+            messages=tuple(_generic_message(message) for message in messages),
+        )
+        if any(
+            message.conversation_id != conversation_id
+            for message in conversation.messages
+        ):
+            raise ValueError("frozen evidence message belongs to another conversation")
+        return conversation
+    if all(
+        isinstance(message, dict)
+        and {"message_ref", "role", "text"}.issubset(message)
+        for message in messages
+    ):
+        return SyntheticConversation(
+            conversation_id=record["pseudonymous_conversation_id"],
+            fixture_version=record["fixture_version"],
+            source_class=record["source_class"],
+            messages=tuple(LegacyCorpusMessage(**message) for message in messages),
+        )
+    raise ValueError("frozen evidence messages use an unsupported mixed contract")
+
+
+def _message_ref(message: EpisodeMessage) -> str:
+    if isinstance(message, CorpusMessage):
+        return message.evidence_ref
+    return message.message_ref
+
+
+def _segment_conversation(
+    conversation: EpisodeConversation,
+    messages: tuple[EpisodeMessage, ...],
+) -> EpisodeConversation:
+    if isinstance(conversation, CorpusConversation):
+        normalized = tuple(
+            replace(message, position=position)
+            for position, message in enumerate(messages)
+            if isinstance(message, CorpusMessage)
+        )
+        if len(normalized) != len(messages):
+            raise ValueError("generic episode segment contains a legacy message")
+        return CorpusConversation(
+            conversation_id=conversation.conversation_id,
+            position=0,
+            source_class=conversation.source_class,
+            messages=normalized,
+        )
+    legacy = tuple(
+        message for message in messages if isinstance(message, LegacyCorpusMessage)
+    )
+    if len(legacy) != len(messages):
+        raise ValueError("legacy episode segment contains a generic message")
     return SyntheticConversation(
-        conversation_id=record["pseudonymous_conversation_id"],
-        fixture_version=record["fixture_version"],
-        source_class=record["source_class"],
-        messages=tuple(CorpusMessage(**message) for message in record["messages"]),
+        conversation_id=conversation.conversation_id,
+        fixture_version=conversation.fixture_version,
+        source_class=conversation.source_class,
+        messages=legacy,
     )
 
 
 def _episode_from_messages(
     record: dict[str, Any],
-    messages: tuple[CorpusMessage, ...],
+    conversation: EpisodeConversation,
+    messages: tuple[EpisodeMessage, ...],
     *,
     ordinal: int,
     end_reason: str,
     segmentation_version: str,
 ) -> Episode:
     conversation_id = record["pseudonymous_conversation_id"]
-    segment = SyntheticConversation(
-        conversation_id=conversation_id,
-        fixture_version=record["fixture_version"],
-        source_class="synthetic",
-        messages=messages,
-    )
+    segment = _segment_conversation(conversation, messages)
     signals = extract_signals(segment)
-    refs = tuple(message.message_ref for message in messages)
+    refs = tuple(_message_ref(message) for message in messages)
     observed_features = {
         "boundary_start_reason": "explicit_user_intent",
         "boundary_end_reason": end_reason,
@@ -124,7 +214,12 @@ def extract_episodes(
         start_positions = [
             position
             for position, message in enumerate(conversation.messages)
-            if f"{conversation.conversation_id}/{message.message_ref}" in intent_refs
+            if (
+                message.evidence_ref
+                if isinstance(message, CorpusMessage)
+                else f"{conversation.conversation_id}/{message.message_ref}"
+            )
+            in intent_refs
         ]
         for ordinal, start in enumerate(start_positions, start=1):
             next_start = start_positions[ordinal] if ordinal < len(start_positions) else len(conversation.messages)
@@ -133,6 +228,7 @@ def extract_episodes(
             episodes.append(
                 _episode_from_messages(
                     record,
+                    conversation,
                     messages,
                     ordinal=ordinal,
                     end_reason=end_reason,
