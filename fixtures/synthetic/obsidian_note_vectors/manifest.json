@@ -1,0 +1,17 @@
+{
+  "approval_status": "synthetic_fixture",
+  "approved_at": "2026-07-20T00:00:00Z",
+  "content_hashes": {
+    "question.json": "sha256:a8236b1469520e5fb60fc012da6371c7e33d146166c2edbe4ae35c3514cffa40",
+    "recurring_pattern.json": "sha256:cdf0af0f2e8f082b374293d9a8cb8a631b0c36551bbe3c65cd47c7bf6d3a33c2",
+    "workflow_candidate.json": "sha256:fccabdde9ec7bd3af9450f4c2eb5458987a7f7498efe86fc1d459ee11375d3f1"
+  },
+  "contract_version": "cpf-obsidian-note-v1",
+  "dataset_id": "cpf-obsidian-note-v1-golden-vectors",
+  "redaction_version": "not-applicable-synthetic/1.0.0",
+  "restrictions_of_use": [
+    "Public synthetic golden vectors only.",
+    "Logical note contract; no vault write or private data claim."
+  ],
+  "source_class": "synthetic"
+}

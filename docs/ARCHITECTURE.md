@@ -90,6 +90,52 @@ The base V1.4 public scan route enters the same question-driven Atlas and still
 terminates at `inspection_required`. A separate resumable reviewed-Core route
 may advance only after explicit hash-chained inspection, classification,
 selection, and local-analysis approval; it then stops at ComparableOccurrence.
+
+Each `record-event` and `continue` transition now stages a complete replacement
+revision of the reviewed-Core run while holding an exclusive lock on the stable
+parent directory. The current `run_hash` is revalidated as a compare-and-swap
+precondition, the staged revision is fully verified, and the two directories are
+exchanged in one filesystem operation. A failure before that commit point leaves
+the prior complete revision canonical; concurrent writers serialize and reload
+the latest ledger, so an event cannot be silently overwritten. A completed Core
+revision remains immutable.
+
+An independent public bridge can now load and verify that completed reviewed-Core
+run, consume its existing ComparableOccurrences without recompiling the question,
+rescanning, or re-extracting Core objects, and reuse the established
+RecurringPattern, PatternAssessment, and WorkflowCandidate derivation. The bridge
+emits only configured `proposal_only` workflows. Its `ReviewedWorkflowProposal`
+retains question, review/approval lineage, assessment, occurrences, evidence and
+message refs, candidate links, and canonical Parser note paths.
+
+Before derivation, the bridge captures the completed reviewed-Core directory and
+every declared artifact by `lstat` identity (device, inode, size) and SHA-256,
+including the run manifest. It revalidates that snapshot after derivation and
+again after the seven output files are complete in the temporary publication
+directory. A replacement, symlink, special entry, changed hash, or changed closed
+artifact set blocks atomic publication. CPF does not claim continuous monitoring
+after a successful publication.
+
+The final bridge publication uses an exclusive no-replace rename. A file,
+directory, or symlink created at the destination during the final race window is
+preserved and blocks publication; an existing empty directory is never replaced.
+Proposal validation compares the complete ordered review provenance against the
+completed run, including session/ledger, receipts, approvals, frozen slices, and
+review statuses. Recomputing a proposal hash cannot legitimize contradictory
+lineage.
+
+The proposal embeds closed copies of the validated DiscoveryRequest, ScanSpec,
+and ScanRun provenance. Each evidence link carries the exact frozen-slice,
+Episode, and ComparableOccurrence IDs and hashes and resolves through candidate
+identity to the existing `CandidateNoteLink`. Ineligible workflow derivations are
+serialized as deterministic reports; they never synthesize a missing step.
+
+The bridge also emits logical `cpf-obsidian-note-v1` descriptors for future
+Question, Pattern, and Workflow notes. These descriptors are not a vault writer.
+Canonical Parser paths remain relative to the Parser pack root; a future writer
+must validate authorized roots and calculate the link from each actual CPF note
+location rather than reuse the preview link with the wrong base. See
+`docs/OBSIDIAN_PATTERN_FORGE_EXPORT.md`.
 The base scan still emits the same eight public artifacts and never creates
 approval, frozen evidence, Core, pattern, workflow, skill, provider, UI, or
 promotion results. The contract alignment decision remains

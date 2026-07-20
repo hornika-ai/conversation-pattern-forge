@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository now contains deterministic public Atlas/Core milestones, the reviewed-Core boundaries, and a corpus-wide synthetic runner through proposed WorkflowCandidates. The corpus-wide path is question-free, approval-gated for local analysis, keeps intermediate objects in memory, and uses configured workflow-step templates. A read-only Streamlit projection now exposes that public result. Providers, workflow approval, skills, functional promotion, and Action Preview remain unimplemented.
+The repository now contains deterministic public Atlas/Core milestones, the reviewed-Core boundaries, and a corpus-wide synthetic runner through proposed WorkflowCandidates. The corpus-wide path is question-free, approval-gated for local analysis, keeps intermediate objects in memory, and uses configured workflow-step templates. A read-only Streamlit projection now exposes that public result. Reviewed-Core event and continuation mutations publish a complete verified directory revision under a stable lock and `run_hash` compare-and-swap. A separate question-driven bridge depends exclusively on a completed reviewed-Core run and continues from its existing ComparableOccurrences to RecurringPatterns, PatternAssessments, and configured `proposal_only` WorkflowCandidates without a second scan. It snapshots every source artifact before derivation, resolves complete ordered review provenance, and requires identical filesystem identities and hashes before exclusive no-clobber publication. It emits logical `cpf-obsidian-note-v1` descriptors but performs no vault write. Providers, workflow approval, skills, functional promotion, the Obsidian writer, and Action Preview remain unimplemented.
 
 ## Canonical product chain
 

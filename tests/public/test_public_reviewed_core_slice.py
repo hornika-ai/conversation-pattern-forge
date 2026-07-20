@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import json
 import stat
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
+from conversation_pattern_forge import public_reviewed_core_slice as reviewed_core
 from conversation_pattern_forge.core.episodes import extract_episodes
 from conversation_pattern_forge.privacy.frozen_slice import FrozenEvidenceSlice
 from conversation_pattern_forge.public_reviewed_core_slice import (
@@ -165,6 +167,88 @@ def test_identical_inputs_events_and_timestamps_are_byte_reproducible(
     assert _tree_bytes(run_a) == _tree_bytes(run_b)
 
 
+@pytest.mark.parametrize("collision_kind", ("directory", "file", "symlink"))
+def test_prepare_final_publication_collision_is_exclusive_and_never_clobbers(
+    root_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    collision_kind: str,
+):
+    pack = build_extended_pack(root_dir, tmp_path / f"prepare-{collision_kind}-pack")
+    output = tmp_path / f"prepare-{collision_kind}-run"
+    sentinel = tmp_path / f"prepare-{collision_kind}-sentinel"
+    collision_bytes = b"synthetic concurrent prepare collision\n"
+    collision_identity: tuple[int, int, int, int] | None = None
+
+    def collide(stage: str) -> None:
+        nonlocal collision_identity
+        assert stage == "before_exclusive_prepare_publish"
+        if collision_kind == "directory":
+            output.mkdir()
+        elif collision_kind == "file":
+            output.write_bytes(collision_bytes)
+        else:
+            sentinel.write_bytes(collision_bytes)
+            output.symlink_to(sentinel)
+        status = output.lstat()
+        collision_identity = (
+            status.st_dev,
+            status.st_ino,
+            status.st_mode,
+            status.st_size,
+        )
+
+    monkeypatch.setattr(reviewed_core, "_prepare_publication_checkpoint", collide)
+    with pytest.raises(PublicReviewedCoreSliceError, match="output_collision"):
+        prepare_reviewed_core_run(
+            input_directory=pack,
+            output_directory=output,
+            question=ALPHA_QUESTION,
+            top_k=2,
+            repository_root=root_dir,
+        )
+
+    status = output.lstat()
+    assert collision_identity == (
+        status.st_dev,
+        status.st_ino,
+        status.st_mode,
+        status.st_size,
+    )
+    if collision_kind == "directory":
+        assert output.is_dir() and not tuple(output.iterdir())
+    elif collision_kind == "file":
+        assert output.read_bytes() == collision_bytes
+    else:
+        assert output.is_symlink() and output.readlink() == sentinel
+        assert output.read_bytes() == collision_bytes
+    assert not tuple(tmp_path.glob(f".{output.name}.tmp-*"))
+
+
+def test_prepare_fails_closed_when_exclusive_rename_is_unavailable(
+    root_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    pack = build_extended_pack(root_dir, tmp_path / "prepare-unavailable-pack")
+    output = tmp_path / "prepare-unavailable-run"
+    monkeypatch.setattr(reviewed_core.sys, "platform", "unsupported")
+
+    with pytest.raises(
+        PublicReviewedCoreSliceError, match="exclusive_publication_unavailable"
+    ):
+        prepare_reviewed_core_run(
+            input_directory=pack,
+            output_directory=output,
+            question=ALPHA_QUESTION,
+            top_k=2,
+            repository_root=root_dir,
+        )
+
+    assert not output.exists() and not output.is_symlink()
+    assert not tuple(tmp_path.glob(f".{output.name}.tmp-*"))
+
+
 @pytest.mark.parametrize("actions", ((), ("inspect",), ("inspect", "classify")))
 def test_continue_refuses_incomplete_review_without_publishing_core(
     root_dir: Path, tmp_path: Path, actions: tuple[str, ...]
@@ -305,3 +389,126 @@ def test_record_event_uses_existing_transition_contract_and_never_approves(
         )
     assert _json(run / LEDGER_FILENAME)["events"] == []
     assert not CORE_FILES.intersection({item.name for item in run.iterdir()})
+
+
+@pytest.mark.parametrize(
+    "failure_stage",
+    (
+        "revision_directory_created",
+        "revision_files_written",
+        "revision_validated",
+        "revision_cas_verified",
+    ),
+)
+def test_record_event_failure_before_atomic_commit_preserves_complete_old_revision(
+    root_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure_stage: str,
+):
+    _, run, _ = _prepare(root_dir, tmp_path, f"record-failure-{failure_stage}")
+    candidate_id = _candidate_ids(run)[0]
+    before = _tree_bytes(run)
+
+    def fail(stage: str) -> None:
+        if stage == failure_stage:
+            raise RuntimeError("synthetic transaction interruption")
+
+    monkeypatch.setattr(reviewed_core, "_transaction_checkpoint", fail)
+    with pytest.raises(RuntimeError, match="transaction interruption"):
+        record_review_event(
+            run_directory=run,
+            candidate_id=candidate_id,
+            action="inspect",
+            recorded_at="2026-07-20T20:00:00Z",
+            repository_root=root_dir,
+        )
+    assert _tree_bytes(run) == before
+    assert _json(run / LEDGER_FILENAME)["events"] == []
+    assert not tuple(run.parent.glob(f".{run.name}.revision-*"))
+
+
+@pytest.mark.parametrize(
+    "failure_stage",
+    (
+        "revision_directory_created",
+        "revision_files_written",
+        "revision_validated",
+        "revision_cas_verified",
+    ),
+)
+def test_continue_failure_before_atomic_commit_preserves_review_revision(
+    root_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure_stage: str,
+):
+    pack, run, _ = _prepare(root_dir, tmp_path, f"continue-failure-{failure_stage}")
+    _select(root_dir, run, _candidate_ids(run)[0])
+    before = _tree_bytes(run)
+
+    def fail(stage: str) -> None:
+        if stage == failure_stage:
+            raise RuntimeError("synthetic transaction interruption")
+
+    monkeypatch.setattr(reviewed_core, "_transaction_checkpoint", fail)
+    with pytest.raises(RuntimeError, match="transaction interruption"):
+        _continue(root_dir, pack, run)
+    assert _tree_bytes(run) == before
+    assert not CORE_FILES.intersection({item.name for item in run.iterdir()})
+    assert not tuple(run.parent.glob(f".{run.name}.revision-*"))
+
+
+def test_concurrent_review_writers_serialize_without_losing_an_event(
+    root_dir: Path, tmp_path: Path
+):
+    _, run, _ = _prepare(root_dir, tmp_path, "concurrent-review")
+    candidate_ids = _candidate_ids(run)
+
+    def inspect(value: tuple[str, str]):
+        candidate_id, recorded_at = value
+        return record_review_event(
+            run_directory=run,
+            candidate_id=candidate_id,
+            action="inspect",
+            recorded_at=recorded_at,
+            repository_root=root_dir,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        reports = tuple(
+            executor.map(
+                inspect,
+                (
+                    (candidate_ids[0], "2026-07-20T20:01:00Z"),
+                    (candidate_ids[1], "2026-07-20T20:02:00Z"),
+                ),
+            )
+        )
+    ledger = _json(run / LEDGER_FILENAME)
+    assert len(ledger["events"]) == 2
+    assert {item["candidate_id"] for item in ledger["events"]} == set(candidate_ids)
+    assert sorted(item["event_count"] for item in reports) == [1, 2]
+    assert _json(run / RUN_FILENAME)["review_ledger_hash"] == ledger["ledger_hash"]
+
+
+def test_core_complete_revision_is_immutable_under_transaction_lock(
+    root_dir: Path, tmp_path: Path
+):
+    pack, run, _ = _prepare(root_dir, tmp_path, "immutable-complete")
+    candidate_id = _candidate_ids(run)[0]
+    _select(root_dir, run, candidate_id)
+    _continue(root_dir, pack, run)
+    before = _tree_bytes(run)
+
+    with pytest.raises(PublicReviewedCoreSliceError, match="completed_core_run_is_immutable"):
+        record_review_event(
+            run_directory=run,
+            candidate_id=candidate_id,
+            action="reopen",
+            recorded_at="2026-07-20T20:03:00Z",
+            repository_root=root_dir,
+        )
+    with pytest.raises(PublicReviewedCoreSliceError, match="completed_core_run_is_immutable"):
+        _continue(root_dir, pack, run)
+    assert _tree_bytes(run) == before

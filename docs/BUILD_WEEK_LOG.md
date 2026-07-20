@@ -471,3 +471,46 @@ Future entries must record user decisions, Codex contributions, real functionali
   mutation, approval, provider, network, output writer, or Obsidian action.
 - Public AppTest, full-suite, scanner, version, diff, and Core-integrity results
   are reported by the implementation validation handoff.
+
+## 2026-07-20 — Question-reviewed Pattern/Workflow bridge
+
+- Added a public bridge that verifies one completed question-driven reviewed-Core
+  run and consumes its committed ComparableOccurrences directly. It does not
+  compile the question, rebuild the index, rescan, re-extract Episodes, or
+  renormalize occurrences.
+- Reused the existing recurrence detector, versioned assessment, and configured
+  WorkflowCandidate derivation. Missing recurrence, non-workflow routing, or an
+  untemplated shared gesture remains an explicit non-result; no workflow step is
+  invented.
+- Added export-ready `ReviewedWorkflowProposal` objects retaining source question,
+  complete DiscoveryRequest/ScanSpec/ScanRun provenance, review and approval
+  lineage, complete assessment, supporting occurrences, frozen-slice/Episode/
+  Occurrence hashes, evidence/message refs, candidate links, and canonical Parser
+  note paths.
+- Closed the source-substitution window with a pre-derivation `lstat` snapshot of
+  the reviewed-Core directory and every declared artifact, followed by identity
+  and hash revalidation after derivation and after temporary output completion.
+  Byte-identical replacement and symlink substitution both fail before atomic
+  publication, with temporary output removed.
+- Serialized every workflow derivation report in canonical assessment order.
+  Non-workflow and unknown routes, missing gesture templates, and the no-pattern
+  case are therefore inspectable non-results; no workflow step is invented.
+- Defined and validated `cpf-obsidian-note-v1` logical descriptors for Question,
+  Recurring Pattern, and proposal-only Workflow notes, with three deterministic
+  public golden vectors. No note, vault directory, Parser artifact, or Obsidian
+  link is written. Future rendering must recalculate links from the actual CPF
+  note base to the canonical Parser-pack-relative path.
+- Exact focused/full-suite/scanner results are recorded in the final remediation
+  report for this unstaged implementation unit. No private data, provider,
+  network, Parser/Obsidian write, stage, commit, or push was used.
+- Remediated reviewed-Core publication so `record-event` and `continue` commit a
+  fully verified directory revision under a stable parent lock and `run_hash`
+  compare-and-swap. Injected pre-commit failures preserve the previous complete
+  run, concurrent event writers serialize without loss, and `core_complete`
+  remains immutable.
+- Strengthened proposal validation to resolve the exact ordered review session,
+  ledger, receipt, approval, frozen-slice, and status provenance against the
+  completed run even when a contradictory proposal hash is recomputed.
+- Replaced the bridge's final overwrite-capable directory rename with exclusive
+  no-clobber publication. A last-window file, directory, or symlink collision is
+  retained and blocks all seven output files from publication.
