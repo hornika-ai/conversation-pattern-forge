@@ -3,10 +3,10 @@
 Conversation Pattern Forge is one autonomous lab with three internal components:
 
 1. Corpus Atlas performs an offline, reproducible scan and exposes candidates for human drill-down.
-2. Pattern Forge Core transforms an approved frozen slice into episodes, comparable occurrences, recurring patterns, assessments, workflows, and optional skill candidates.
-3. Promotion Bridge records append-only review decisions and produces preview-only plans, route packets, and target projections.
+2. Pattern Forge Core currently produces reviewed evidence, comparable occurrences, recurring patterns, deterministic assessments, and configured proposal-only WorkflowCandidates.
+3. Promotion Bridge remains an architectural boundary; workflow approval, SkillCandidates, functional promotion, external target writes, providers, and Action Preview are not implemented in the demonstrated path.
 
-The forensic Parser is the only MVP corpus provider. Runtime processing begins at `FrozenEvidenceSlice`, never at the raw export. External systems remain references or future destinations and are never written by the MVP.
+The forensic Parser is the only MVP corpus provider. In the public demonstration, CPF validates and reads a public synthetic Parser V1.4 pack. Pattern Forge Core processing begins only after explicit candidate review, local-analysis approval, and creation of a `FrozenEvidenceSlice`. The demonstrated path never accesses a private OpenAI export. External systems remain references or future destinations and are never written by the MVP.
 
 The Public Build Lane currently implements the deterministic Corpus Atlas path
 through an explicit candidate review ledger, `CorpusApproval`, current-run
@@ -140,7 +140,9 @@ The base scan still emits the same eight public artifacts and never creates
 approval, frozen evidence, Core, pattern, workflow, skill, provider, UI, or
 promotion results. The contract alignment decision remains
 **B. NORMALIZATION LAYER REQUIRED**, now implemented only for public synthetic
-consumer validation. Private retrieval validation has not been executed.
+consumer validation. A separate authorized Private Validation Lane has been
+executed outside this repository; its source data and results remain private and
+are not part of the public demonstration.
 
 ## Obsidian candidate review boundary
 

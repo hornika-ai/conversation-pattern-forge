@@ -2,17 +2,22 @@
 
 Target length: 2:40–2:50. Hard limit: strictly under three minutes.
 
-1. Clean title and problem statement.
-2. Parser manifest counts with no personal paths or titles.
-3. Corpus Atlas screen using the synthetic public dataset.
-4. Candidate cluster and human drill-down.
-5. Corpus approval and frozen slice lineage.
-6. Comparable occurrences and recurring-pattern evidence.
-7. Provider badge, assessment, facets, and uncertainty.
-8. Append-only review and downstream invalidation/approval effect.
-9. Workflow, skill eligibility, and optional skill candidate.
-10. Action Preview if stable; otherwise AgentOps TargetProjection.
-11. PromotionPlan, RoutePacket, and TargetProjection summary.
-12. Closing statement covering Build Week work, Codex, and truthful GPT-5.6 use.
+Use `docs/DEMO_SCRIPT.md` as the canonical narration and timing source.
+
+1. **Question** — introduce the problem and the safe public Parser V1.4 source.
+2. **Candidates** — run the single deterministic ranking and show the two
+   possible matches.
+3. **Review** — explicitly read, classify, and include both conversations, then
+   confirm the comparison set as a separate local-analysis approval.
+4. **Pattern** — show the recurring structure, its two supporting occurrences,
+   assessment, uncertainties, and evidence references.
+5. **Workflow** — show the configured `proposal_only` workflow, plain-language
+   sequence, controls, and evidence lineage.
+6. Close on truthful provenance: Codex with GPT-5.6 Sol was used during
+   development; the shown runtime is local and deterministic.
+
+Do not show or claim providers, skills, promotion, Action Preview, workflow
+approval, or Obsidian export. Those capabilities are outside the submitted
+product slice.
 
 Before recording: close personal windows, hide notifications and account sidebars, inspect every frame and thumbnail, use pseudonyms, and rerun the anti-leak scanner.

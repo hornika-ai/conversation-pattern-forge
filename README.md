@@ -233,13 +233,14 @@ No live or captured-replay provider is implemented or called by this milestone.
 
 ## Private Validation Lane
 
-**PRIVATE RETRIEVAL VALIDATION HAS NOT BEEN EXECUTED.** A fail-closed entry
-boundary now exists, but it has been exercised only on an external copy of the
-pinned public synthetic V1.4 example. It prepares a future, separately
-authorized top-10 relevance check and stops before confirmation of inspection,
-approval, Core, patterns, workflows, skills, UI, or providers.
+**PRIVATE RETRIEVAL VALIDATION HAS BEEN EXECUTED ONLY IN A SEPARATE,
+AUTHORIZED PRIVATE LANE.** The private run and its source data remain outside
+this repository and are not part of the public demo, public CI, or this
+documentation surface. The public repository retains the fail-closed boundary
+and synthetic proof only; it does not reproduce, expose, or treat the private
+run as a public artifact.
 
-The future scan command requires all three opt-ins before it examines either
+The private scan command requires all three opt-ins before it examines either
 path: `CPF_PRIVATE_VALIDATION=1`, `--lane private-validation`, and
 `--confirm-private-validation`. Input and output must be explicit absolute paths
 outside the repository, must not be symlinks, and must not overlap. The example
@@ -336,9 +337,18 @@ Do not place private data inside this repository, even temporarily.
 
 ## Build Week provenance
 
-Pre-existing work includes the Parser and the referenced knowledge-system experiments. New Build Week work begins after 13 July 2026 and lives in this repository. User decisions, Codex contributions, and any real GPT-5.6 use must be documented separately and truthfully. A synthetic fixture is never evidence of GPT-5.6 use.
+Pre-existing work includes the Parser and the referenced knowledge-system
+experiments. New Build Week work begins after 13 July 2026 and lives in this
+repository. Codex with GPT-5.6 Sol at high reasoning was used to design,
+implement, test, document, and iterate on the Build Week functionality. The
+public demo application itself performs no provider call: its synthetic ranking,
+review state, patterns, assessments, and proposal-only workflow are produced by
+local deterministic code.
 
-See `docs/IMPLEMENTATION_HANDOFF.md` for the next implementation thread, `docs/SECURITY.md` for data safety, and `docs/SUBMISSION_CHECKLIST.md` for the Devpost path.
+See `docs/IMPLEMENTATION_HANDOFF.md` for the implementation boundary,
+`docs/SECURITY.md` for data safety, `docs/DEVPOST_SUBMISSION.md` for the
+judge-facing project description, and `docs/SUBMISSION_CHECKLIST.md` for the
+remaining submission gates.
 
 ## Public corpus-wide demo UI
 

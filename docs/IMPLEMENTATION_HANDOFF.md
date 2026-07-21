@@ -180,7 +180,10 @@ Do not manually select five real conversations. The real five-conversation corpu
 - The final public YouTube video must be strictly under three minutes; target 2:40–2:50.
 - Its voiceover must explain what was built and how Codex and GPT-5.6 were used.
 - Judge-facing materials must be in English or include a complete English translation.
-- The working project, final README, repository access, license or private-sharing decision, `/feedback` Session ID, public video, and Devpost submission remain future deliverables.
+- The working public synthetic product slice, judge-facing README, Devpost
+  description, and `/feedback` Session ID are complete. Repository access,
+  license or private-sharing decision, public YouTube video, form completion,
+  and final Devpost submission remain human-controlled release gates.
 - No new feature may be added after feature freeze on 19 July evening.
 
 ### Decisions reserved for the user

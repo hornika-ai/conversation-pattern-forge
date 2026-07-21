@@ -1,6 +1,9 @@
 # Deadline and fallbacks
 
-Submission deadline: 21 July 2026. Feature freeze: evening of 19 July. Product completion and final video production: 20 July. The 21st is reserved for QA, upload, and submission only.
+Official submission deadline: **21 July 2026 at 5:00 PM PDT**, which is
+**22 July 2026 at 02:00 CEST**. Feature work is frozen. The remaining work is
+limited to final QA, repository access/licensing, video upload, form completion,
+and submission.
 
 | Gate | Fallback |
 |---|---|
