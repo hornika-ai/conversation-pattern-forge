@@ -18,7 +18,7 @@ The third deterministic milestone compares eligible occurrences with versioned f
 
 The fourth milestone creates versioned `PatternAssessment` proposals with Pydantic validation and offline synthetic rules. Every assessment exposes its rule checks, supporting evidence IDs, input hash, uncertainties, and synthetic provenance. A parallel corpus-wide public runner can now derive a `proposal_only` WorkflowCandidate when the exact assessment → pattern → occurrence lineage passes versioned deterministic rules. Step content comes from configured gesture templates; it is not freely discovered or human-approved.
 
-The implementation deliberately stops before the later canonical `ReviewDecision`, approved workflows, skill eligibility/candidates, functional promotion, Action Preview, live or replay providers, or Streamlit. A separate synthetic Atlas-stage candidate review ledger is implemented; it does not approve workflows or replace downstream review.
+The implementation deliberately stops before the later canonical `ReviewDecision`, approved workflows, skill eligibility/candidates, functional promotion, Action Preview, or live/replay providers. Separate read-only Streamlit projections expose synthetic results without approving or executing workflows.
 
 ## System boundaries
 
@@ -358,3 +358,45 @@ The five read-only tabs expose corpus scope, exact pattern evidence, assessment,
 configured proposal-only workflow steps, and deterministic versions/hashes.
 There is no upload, question, approval control, provider, download, filesystem
 writer, Obsidian integration, or promotion action.
+
+## Public question-reviewed product demo
+
+The default Streamlit mode presents a five-step human review journey:
+**Question → Candidates → Review → Pattern → Workflow**. That navigation is not
+the full execution pipeline. A separate read-only analysis status progressively
+shows the validated Parser pack, discovery request, scan specification, one
+canonical ranking, append-only review, explicit local evidence approval,
+reviewed-Core, frozen evidence, Episodes, ComparableOccurrences, recurring
+pattern, separate assessment, conditional workflow proposal, and final product
+projection. Only after **Find candidate conversations** is clicked, CPF copies the
+official vendored Parser V1.4 synthetic snapshot to an external temporary
+workspace and applies the closed public profile
+`fixtures/synthetic/question_reviewed_product_demo_profile.v1.json`. The
+vendored snapshot is never modified. The materialized pack remains contract
+valid and its two Parser note locators continue to resolve to notes whose
+visible synthetic messages match the evidence used by the scan.
+
+The question is chosen from a closed public-synthetic selector and drives one
+real `DiscoveryRequest`, `ScanSpec`, ranking, and empty review session. Custom
+question text is rejected by the demo boundary before fixture or output access.
+Inspection, classification, selection, and local-analysis
+approval require separate explicit actions. The completed reviewed-Core run is
+then passed directly to recurrence detection, assessment, and configured
+`proposal_only` WorkflowCandidate derivation without a second scan or Core
+replay. Selecting only one conversation is an explicit non-result: no recurring
+Pattern or WorkflowCandidate is fabricated.
+
+Before the run starts, the page truthfully describes the source as the official
+public synthetic Parser V1.4 demo pack that will be prepared after the user
+acts. After preparation, it reports the verified conversation count from the
+run itself and marks that source read-only. Human-readable candidate cards, review decisions, recurring-pattern summaries,
+assessments, and the proposed workflow are shown first. Candidate IDs, raw
+reasons, evidence/message references, hashes, versions, and canonical
+Parser-pack-relative note targets remain available in closed traceability
+panels. Each target is revalidated below the materialized pack at render time
+and shown as a truthful copyable reference; the Streamlit page does not claim a
+portable local-file opener. Visual back-navigation never rewrites the ledger,
+while reopen/removal remains an explicit append-only review event. The demo
+creates no workflow approval, export, provider call, skill, vault note, Parser
+mutation, or Obsidian write. The secondary **Advanced diagnostics** mode keeps
+the existing corpus-wide five-tab projection unchanged.

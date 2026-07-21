@@ -27,6 +27,7 @@
     "pattern_assessments.jsonl": "sha256:308a343c870e6f9d1b5e3ab366c7d685555f003f861aed7e0c139877e8469330",
     "pattern_detection_summary.json": "sha256:d6f64cdfb8839bbd25c3664df328fc96cbf03627cd1b31dc6a175b836b037968",
     "provider_capture.synthetic.json": "sha256:18365dab04dd51728f91d2b69aaa1eb50e4be891043deb5de3c832c7beef5ccb",
+    "question_reviewed_product_demo_profile.v1.json": "sha256:8a3054b686bff3ae7bd4a03d76c0ec22bf0ca04f5a61a6269b07208389ec9e5c",
     "recurring_patterns.jsonl": "sha256:edb4c7fc847b4bd4cbbbecf59300f9ace38c76ceb6d3a180e82d888566aced38",
     "scan_run.json": "sha256:e1ff684bd4c03834a5c455627929bc746c6c2b038403569c32c487f5c9e940e6",
     "scan_spec.json": "sha256:30b0e34746c49358ea4b4205f6b666c484393714158524b50915c8904b344cb9"

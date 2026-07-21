@@ -269,6 +269,43 @@ explicit button click and stores the result/view in session state across reruns.
 It renders exactly five read-only tabs and performs no output write, provider
 call, network call, private access, review decision, or Core mutation.
 
+### Question-reviewed product demonstration
+
+The primary Streamlit mode materializes a deterministic external copy of the
+official vendored Parser V1.4 synthetic example only after explicit user
+action. A closed, versioned public profile identifies exactly two public
+conversation/node/note bindings and declares their synthetic text
+transformations. The profile contains no derived candidate, score, rank,
+Pattern, Assessment, Workflow, or result identity. The source snapshot is
+validated and hashed before copying, the copy is reader-validated after
+transformation, and source/copy hashes are rechecked across the run.
+
+The orchestrator delegates discovery and review to the existing reviewed-Core
+entrypoints. Preparation is the sole scan boundary; subsequent review events
+reuse its candidate identities and the local approval creates the completed
+Core run. Pattern/Workflow projection consumes that verified in-memory
+`CompletedReviewedCoreRun` directly. It does not compile the question, rebuild
+the index, rescore candidates, reread Core fixtures, or publish the bridge's
+seven-file output bundle.
+
+The UI keeps question-reviewed and corpus-wide modes separate in session state.
+The primary view exposes one compact native navigation control for the five-step
+human journey—Question, Candidates, Review, Pattern, and Workflow—with the
+current task and human-readable result above the fold. This journey is not the
+execution pipeline. A distinct compact analysis status follows the task content;
+its closed detail maps the validated Parser pack through DiscoveryRequest,
+ScanSpec, canonical ranking, review ledger, local evidence approval,
+reviewed-Core, frozen evidence, Episodes, ComparableOccurrences, recurring
+pattern, separate assessment, conditional workflow proposal, and read-only
+projection. Navigation changes only the current projection; it cannot mutate the append-only ledger. Question changes and confirmed resets
+start a distinct synthetic session while retaining the prior run. Canonical
+Parser-pack-relative note paths remain confined and revalidated against the
+materialized pack, then rendered as copyable references rather than misleading
+page-relative hyperlinks. The orchestration layer never removes caller-visible
+final paths after a downstream failure. It does not invent a vault base, message
+anchor, absolute link, workflow approval, export, or Obsidian writer. The
+question-free corpus-wide projection remains available as Advanced diagnostics.
+
 ## Private validation entry boundary, public-fixture proof only
 
 The next boundary reuses the pinned V1.4 reader, normalizer, question compiler,

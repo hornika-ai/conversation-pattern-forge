@@ -1,0 +1,26 @@
+{
+  "data_lane": "public",
+  "pack_schema": "openai-obsidian-pack-v1.4",
+  "profile_version": "question-reviewed-product-demo-profile/1.0.0",
+  "source_class": "public-fixture",
+  "transformations": [
+    {
+      "conversation_id": "contract-conversation-alpha",
+      "expected_message_id": "alpha-message-user",
+      "expected_original_text": "Synthetic user request for alpha.",
+      "node_id": "alpha-node-user",
+      "relative_note_path": "10_Conversations/2000/01/2000-01-01 - Synthetic alpha.md",
+      "replacement_message_text": "Create an alpha motion plan, draft a prompt, and deliver the output using a tool.",
+      "replacement_note_markdown": "---\ntype: openai_conversation\nschema_version: openai-obsidian-pack-v1.4\nstatus: parsed\ntitle: Synthetic alpha\nreviewed: false\ncreated_at: 2000-01-01T00:00\nupdated_at: 2000-01-01T00:00\nconversation_id: contract-conversation-alpha\nsource_shard: conversations-000.json\nchat_url: https://chatgpt.com/c/contract-conversation-alpha\nmessage_count: 2\nmodels_seen:\n  - synthetic-model\ngpts: []\nprojects: []\nspace_projects: []\nknowledge_stores: []\nobserved_contexts: []\ncontext_evidence: unknown\nfile_reference_count: 1\nruntime_artifact_count: 0\nhistorical_export_comparison_count: 0\nhistorical_export_signal_count: 0\ntechnical_event_count: 1\nunique_file_count: 1\nresolved_file_count: 1\nunresolved_file_count: 0\nsource_evidence_count: 1\ntool_evidence_count: 0\nhas_unresolved_files: false\nhas_warnings: false\ntags:\n  - openai/conversation\n---\n\n# Synthetic alpha\n\n## Manual Review\n\n<!-- BEGIN GENERATED OPENAI CONVERSATION -->\n\n> [!abstract] Conversation\n> 2000-01-01T00:00:00+00:00 → 2000-01-01T00:00:01+00:00  \n> 2 messages · 1 file references → 1 distinct identities · 1 resolved payloads\n> Review: 0 unresolved or ambiguous reference(s).\n> No explicit GPT, project, or knowledge context.\n\n## Conversation\n\n> [!question] User · 2000-01-01 00:00:00 UTC\n> %% openai_message_id: alpha-message-user %%\n>\n> Create an alpha motion plan, draft a prompt, and deliver the output using a tool.\n>\n> > [!info]- Files · 1\n> > - `Synthetic attachment.txt`\n> > Details: `90_Evidence/asset_links.jsonl`\n\n> [!success] Assistant · 2000-01-01 00:00:01 UTC · Model: synthetic-model\n> %% openai_message_id: alpha-message-assistant %%\n>\n> Synthetic assistant reply for alpha.\n\n\n## Evidence register\n\n- Machine-readable canon: `90_Evidence/`.\n- Files: 1 references · 1 distinct identities · 1 resolved payloads · 0 unresolved or ambiguous references.\n- Technical observations: 1 row(s) in `90_Evidence/technical_events.jsonl`.\n\n<!-- END GENERATED OPENAI CONVERSATION -->\n"
+    },
+    {
+      "conversation_id": "contract-conversation-beta",
+      "expected_message_id": "beta-message-user",
+      "expected_original_text": "Synthetic user request for beta.",
+      "node_id": "beta-node-user",
+      "relative_note_path": "10_Conversations/2000/01/2000-01-01 - Synthetic beta.md",
+      "replacement_message_text": "Draft a beta prompt, compare options, and select a direction using a renderer.",
+      "replacement_note_markdown": "---\ntype: openai_conversation\nschema_version: openai-obsidian-pack-v1.4\nstatus: parsed\ntitle: Synthetic beta\nreviewed: false\ncreated_at: 2000-01-01T00:00\nupdated_at: 2000-01-01T00:00\nconversation_id: contract-conversation-beta\nsource_shard: conversations-000.json\nchat_url: https://chatgpt.com/c/contract-conversation-beta\nmessage_count: 2\nmodels_seen:\n  - synthetic-model\ngpts: []\nprojects: []\nspace_projects: []\nknowledge_stores: []\nobserved_contexts: []\ncontext_evidence: unknown\nfile_reference_count: 0\nruntime_artifact_count: 0\nhistorical_export_comparison_count: 0\nhistorical_export_signal_count: 0\ntechnical_event_count: 1\nunique_file_count: 0\nresolved_file_count: 0\nunresolved_file_count: 0\nsource_evidence_count: 0\ntool_evidence_count: 0\nhas_unresolved_files: false\nhas_warnings: false\ntags:\n  - openai/conversation\n---\n\n# Synthetic beta\n\n## Manual Review\n\n<!-- BEGIN GENERATED OPENAI CONVERSATION -->\n\n> [!abstract] Conversation\n> 2000-01-01T00:00:00+00:00 → 2000-01-01T00:00:01+00:00  \n> 2 messages · 0 file references → 0 distinct identities · 0 resolved payloads\n> Review: 0 unresolved or ambiguous reference(s).\n> No explicit GPT, project, or knowledge context.\n\n## Conversation\n\n> [!question] User · 2000-01-01 00:00:00 UTC\n> %% openai_message_id: beta-message-user %%\n>\n> Draft a beta prompt, compare options, and select a direction using a renderer.\n\n> [!success] Assistant · 2000-01-01 00:00:01 UTC · Model: synthetic-model\n> %% openai_message_id: beta-message-assistant %%\n>\n> Synthetic assistant reply for beta.\n\n\n## Evidence register\n\n- Machine-readable canon: `90_Evidence/`.\n- Files: 0 references · 0 distinct identities · 0 resolved payloads · 0 unresolved or ambiguous references.\n- Technical observations: 1 row(s) in `90_Evidence/technical_events.jsonl`.\n\n<!-- END GENERATED OPENAI CONVERSATION -->\n"
+    }
+  ]
+}

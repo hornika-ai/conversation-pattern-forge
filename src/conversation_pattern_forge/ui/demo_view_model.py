@@ -41,7 +41,6 @@ class DisplayWorkflowStep:
     description: str
     inputs: tuple[str, ...]
     outputs: tuple[str, ...]
-    constraints: tuple[str, ...]
     evidence_occurrence_ids: tuple[str, ...]
     execution_mode: str
     source: str
@@ -54,6 +53,7 @@ class DisplayWorkflow:
     pattern_id: str
     status: str
     approval_label: str
+    constraints: tuple[str, ...]
     steps: tuple[DisplayWorkflowStep, ...]
 
 
@@ -128,6 +128,7 @@ def build_demo_view_model(result: CorpusDiscoveryResult) -> DemoViewModel:
             pattern_id=item.source_pattern_id,
             status=item.status,
             approval_label="not approved",
+            constraints=item.constraints,
             steps=tuple(
                 DisplayWorkflowStep(
                     step_id=step.step_id,
@@ -135,11 +136,6 @@ def build_demo_view_model(result: CorpusDiscoveryResult) -> DemoViewModel:
                     description=step.description,
                     inputs=step.input_refs,
                     outputs=step.output_refs,
-                    constraints=tuple(
-                        constraint
-                        for constraint in item.constraints
-                        if constraint not in step.input_refs and constraint not in step.output_refs
-                    ),
                     evidence_occurrence_ids=step.evidence_occurrence_ids,
                     execution_mode=step.execution_mode,
                     source=step.step_source,

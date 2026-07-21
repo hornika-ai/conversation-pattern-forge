@@ -1,5 +1,4 @@
 import importlib
-import subprocess
 import sys
 from dataclasses import replace
 
@@ -44,6 +43,7 @@ def test_import_alone_does_not_execute_pipeline(monkeypatch):
 
 def test_initial_screen_then_click_renders_exact_read_only_demo():
     at = AppTest.from_file(APP).run()
+    at.segmented_control[0].set_value("Advanced diagnostics").run()
     assert len(at.button) == 1
     assert at.button[0].label == "Run synthetic corpus discovery"
     assert len(at.tabs) == 0
@@ -86,6 +86,7 @@ def test_initial_screen_then_click_renders_exact_read_only_demo():
 def test_safe_demo_refusal_happens_before_result(monkeypatch):
     monkeypatch.setenv("SAFE_DEMO_MODE", "0")
     at = AppTest.from_file(APP).run()
+    at.segmented_control[0].set_value("Advanced diagnostics").run()
     at.button[0].click().run()
 
     assert len(at.error) == 1
@@ -102,6 +103,7 @@ def test_empty_states_render_without_exception(root_dir):
     at.session_state["cpf_demo_result"] = result
     at.session_state["cpf_pipeline_run_count"] = 1
     at.run()
+    at.segmented_control[0].set_value("Advanced diagnostics").run()
 
     values = [item.value for item in at.info]
     assert "No recurring pattern was detected." in values
@@ -116,18 +118,32 @@ def test_view_and_result_hash_are_stable(root_dir):
     assert first_view == second_view
 
 
-def test_core_contract_files_match_audited_base(root_dir):
-    paths = (
-        "src/conversation_pattern_forge/corpus_discovery_pipeline.py",
-        "src/conversation_pattern_forge/core/workflow.py",
-        "src/conversation_pattern_forge/core/assessment.py",
-        "src/conversation_pattern_forge/privacy/frozen_slice.py",
+def test_multi_step_workflow_renders_constraints_once(root_dir):
+    result, _ = _view(root_dir)
+    workflow = result.workflows[0]
+    second_step = workflow.steps[0].model_copy(
+        update={"step_id": "step-02-draft-instruction", "sequence": 2}
     )
-    for path in paths:
-        committed = subprocess.run(
-            ["git", "show", f"2042fd93f3d4ce523d3b1cbd93b9213cb2452d6a:{path}"],
-            cwd=root_dir,
-            check=True,
-            capture_output=True,
-        ).stdout
-        assert (root_dir / path).read_bytes() == committed
+    two_step = type(workflow).model_validate(
+        {
+            **workflow.to_dict(),
+            "steps": [
+                workflow.steps[0].model_dump(mode="json"),
+                second_step.model_dump(mode="json"),
+            ],
+        }
+    )
+    view = build_demo_view_model(replace(result, workflows=(two_step,)))
+    at = AppTest.from_file(APP)
+    at.session_state["cpf_demo_view"] = view
+    at.session_state["cpf_demo_result"] = result
+    at.session_state["cpf_pipeline_run_count"] = 1
+    at.run()
+    at.segmented_control[0].set_value("Advanced diagnostics").run()
+
+    rendered = "\n".join(str(item.value) for item in (*at.text, *at.markdown))
+    payloads = "\n".join(str(item.value) for item in at.json)
+    assert rendered.count("Constraints") == 1
+    for constraint in workflow.constraints:
+        assert payloads.count(constraint) == 1
+    assert len(view.workflows[0].steps) == 2

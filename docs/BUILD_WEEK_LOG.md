@@ -514,3 +514,76 @@ Future entries must record user decisions, Codex contributions, real functionali
 - Replaced the bridge's final overwrite-capable directory rename with exclusive
   no-clobber publication. A last-window file, directory, or symlink collision is
   retained and blocks all seven output files from publication.
+
+## 2026-07-20 — Question-reviewed public product demonstration
+
+- Added a closed public profile that materializes two compatible workflow
+  gestures into an external deterministic copy of the official vendored Parser
+  V1.4 synthetic snapshot. The source snapshot stays byte-identical; both
+  transformed messages, their visible Parser notes, and the producer locators
+  are validated before the copy enters the scan.
+- Added a bounded orchestrator over the existing reviewed-Core and
+  Pattern/Workflow bridge. It performs one question-driven ranking, records only
+  explicit review events, requires a distinct local-analysis approval, and
+  projects the verified `CompletedReviewedCoreRun` without a second scan or Core
+  replay. Two selected conversations produce one configured `proposal_only`
+  workflow; one selection remains an explicit no-pattern/no-workflow result.
+- Extended the read-only Streamlit app with a default five-step product journey:
+  Question, Candidates, Review, Pattern, and Workflow. Human-readable summaries
+  and decisions lead each screen; IDs, raw scoring reasons, evidence references,
+  hashes, versions, and canonical Parser targets remain available in closed
+  traceability panels. The separate five-tab corpus-wide implementation is
+  preserved as **Advanced diagnostics**.
+- Added view-only step navigation, safe new-session question changes and reset
+  confirmation, plus explicit append-only reopen/removal. Visual back-navigation
+  never mutates the review ledger. A single approved conversation is presented
+  as a normal no-recurrence result rather than a technical error.
+- Verified 171 focused Parser/review/Core/product/UI regressions, including 17
+  focused Streamlit/view-model tests, and 343 complete public tests. The
+  anti-leak scanner inspected 312 repository files; `pip check` and both Git
+  diff checks passed.
+- Two complete independent synthetic runs produced identical materialized-pack,
+  reviewed-run, and Pattern/Workflow result hashes. No private data, network,
+  provider, stage, commit, push, Parser write, or Obsidian write was used.
+- Closed the product-demo question input to two declared public-synthetic choices
+  and reject all other text before profile, snapshot, workspace, or scan access.
+- Revalidated every displayed Parser note target against the materialized pack
+  and replaced misleading Streamlit hyperlinks with copyable canonical relative
+  references; no absolute path, `file://`, Obsidian URI, or inferred inspection
+  is introduced.
+- Removed orchestration cleanup of caller-visible final paths after downstream
+  failure. Concurrent review entries and replaced or mutated published
+  workspaces remain untouched; only the materializer's owned unpublished
+  temporary directory is cleaned.
+
+## 2026-07-21 — Question-reviewed product journey clarification
+
+- Reframed the five Streamlit steps as the human review journey rather than the
+  complete execution pipeline. A separate read-only **Analysis lineage** status
+  now exposes the completed and pending boundaries from the validated Parser
+  pack, DiscoveryRequest, ScanSpec, and one canonical ranking through the
+  append-only ledger, explicit local evidence approval, verified reviewed-Core,
+  FrozenEvidenceSlice, Episodes, ComparableOccurrences, RecurringPattern,
+  separate PatternAssessment, conditional proposal-only WorkflowCandidate, and
+  the final read-only projection.
+- Candidate navigation is now non-mutating. Only **Read evidence** records the
+  explicit `inspect` event; classification, inclusion in the comparison set,
+  and local evidence approval remain distinct append-only actions. A confirmed
+  one-conversation set remains a valid explicit no-pattern/no-workflow result.
+- Reorganized the outcome screens around human-readable pattern and workflow
+  conclusions while preserving traceability, hashes, evidence references, and
+  the completed run's read-only state. Review uses native responsive containers:
+  an approximately 8/12 + 4/12 split at 1440 px and a vertical stack at 1024 px.
+- Replaced the redundant journey display with one compact native navigation
+  control. The active task or result stays above the analysis status at both
+  1440 px and 1024 px; the full execution lineage remains closed by default.
+- Added truthful source context without reading the fixture before user action.
+  After materialization, the displayed conversation count comes from the
+  verified `ScanRun`; invalid or missing counts fail closed. Workflow inputs,
+  outputs, controls, and step labels are humanized in the primary surface while
+  exact contract tokens remain available in traceability.
+- Verified 32 focused product/view-model tests, 13 focused Streamlit AppTests,
+  134 relevant Parser/review/Core/bridge/UI regressions, and 356 complete public
+  tests. The anti-leak scanner inspected 312 repository files; `pip check`, both
+  Git diff checks, responsive browser inspection at 1440 × 900 and 1024 × 900,
+  and deterministic materialization comparisons passed.
